@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+  <title>Dashboard Financiero - Gestión, Metas de Ahorro e Inversiones</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF6ED',
+              200: '#F5EFE6',
+              300: '#EADFCB',
+              DEFAULT: '#F5EFE6',
+              dark: '#1C1A17'
+            },
+            surface: {
+              main: '#0D0E11',
+              card: '#16181D',
+              cardHover: '#1B1E24',
+              well: '#111317',
+              border: '#23262E',
+              borderLight: '#2F343F'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'crisp': '0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 20px 40px -15px rgba(0, 0, 0, 0.7)',
+            'card-subtle': '0 0 0 1px rgba(255, 255, 255, 0.07), 0 8px 24px -4px rgba(0, 0, 0, 0.6)',
+            'pill-glow': '0 2px 10px rgba(245, 239, 230, 0.25)',
+            'glow-accent': '0 0 20px -5px rgba(245, 239, 230, 0.15)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ultra-crisp High-Definition Rendering & Clean Finish */
+    * {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0B0C0E;
+      background-image: 
+        radial-gradient(at 100% 0%, rgba(245, 239, 230, 0.02) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(26, 31, 40, 0.4) 0px, transparent 50%),
+        linear-gradient(180deg, #0C0D10 0%, #08090B 100%);
+      min-height: 100vh;
+    }
+
+    /* Crisp borders and solid contrast surfaces */
+    .dashboard-shell {
+      background-color: #13151A;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .crisp-panel {
+      background-color: #101216;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .crisp-panel-hover:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      background-color: #13161C;
+    }
+
+    .crisp-subpanel {
+      background-color: #0E1013;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Custom transition for toggles */
+    .toggle-knob {
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .toggle-active .toggle-knob {
+      transform: translateX(1.85rem);
+    }
+    .toggle-active {
+      background-color: #1F2228 !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    .toggle-active .check-icon {
+      opacity: 1;
+    }
+    .toggle-active .cross-icon {
+      opacity: 0.35;
+    }
+
+    /* Modal Backdrop with Blur */
+    .modal-backdrop {
+      background-color: rgba(6, 7, 9, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.25s ease-out;
+    }
+    .modal-content {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out;
+    }
+
+    /* Subdued scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Hide scrollbar for category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* SVG Pie Slice Hover Animation */
+    .pie-slice {
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      cursor: pointer;
+      transform-origin: center;
+    }
+    .pie-slice:hover {
+      opacity: 0.8;
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body class="text-neutral-200 selection:bg-cream selection:text-neutral-900 flex items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 min-h-screen relative font-sans overflow-x-hidden pb-20 md:pb-6">
+
+  <!-- BEGIN: Main Dashboard Layout Wrapper -->
+  <div class="relative z-10 w-full max-w-[1360px] flex items-center gap-4 lg:gap-6 my-auto">
+    
+    <!-- BEGIN: Floating Navigation Sidebar (Desktop) -->
+    <!-- Se retiró el botón de reiniciar según lo solicitado -->
+    <aside aria-label="Navegación principal" class="hidden md:flex flex-col items-center justify-start py-6 px-3 h-[240px] rounded-3xl crisp-panel shadow-crisp self-center shrink-0">
+      <div class="flex flex-col items-center gap-5">
+        <!-- Tab 1: Home / Dashboard -->
+        <button id="sidebar-tab-home" aria-label="Inicio" class="p-2.5 rounded-2xl text-neutral-900 bg-cream shadow-pill-glow transition-all duration-150" type="button" title="Panel Principal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+            <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+        <!-- Tab 2: Movimientos / Ahorros -->
+        <button id="sidebar-tab-tx" aria-label="Ingresos y Gastos" class="p-2.5 rounded-2xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all duration-150" type="button" title="Registrar Movimiento">
+          <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+            <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+        <!-- Tab 3: Inversiones / Gráfica de Pai -->
+        <button id="sidebar-tab-invest" aria-label="Inversiones" class="p-2.5 rounded-2xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all duration-150" type="button" title="Añadir Inversión">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+            <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+    <!-- END: Floating Navigation Sidebar -->
+
+    <!-- BEGIN: GlassDashboardMainCard (Ultra-Crisp HD Shell) -->
+    <main class="w-full flex-1 rounded-[28px] sm:rounded-[32px] dashboard-shell p-4 sm:p-6 md:p-8 lg:p-9 relative overflow-hidden">
+
+      <!-- ============================================================== -->
+      <!-- BEGIN: HeroMetricsSection                                      -->
+      <!-- Indicador circular: % de lo máximo a gastar en el mes         -->
+      <!-- ============================================================== -->
+      <section aria-label="Métricas Principales" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 items-center mb-6 sm:mb-8">
+        
+        <!-- Title & Circular Progress (% de lo máximo a gastar en el mes) -->
+        <div class="lg:col-span-4 flex items-center justify-between sm:justify-start gap-4 sm:gap-5">
+          <div>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-white leading-tight">
+              Control<br/><span class="text-cream">Financiero</span>
+            </h1>
+            <!-- Requerimiento explícito: Que diga abajo el % de lo máximo que nos podemos gastar en un mes -->
+            <p class="text-[10px] sm:text-[11px] font-mono text-neutral-400 mt-1 cursor-pointer hover:text-cream transition flex items-center gap-1" id="btn-edit-max-spend" title="Click para cambiar el límite de gasto mensual">
+              <span>Límite mensual: <strong id="display-max-spend" class="text-neutral-200">Q 10,000</strong></span>
+              <span class="text-[9px] text-cream underline">(editar)</span>
+            </p>
+          </div>
+          <!-- Ultra-Crisp Circular Metric Indicator: % de gasto mensual consumido -->
+          <div class="relative w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center shrink-0 cursor-pointer" id="circle-spend-trigger" title="Click para ajustar presupuesto mensual">
+            <svg class="w-16 h-16 transform -rotate-90 drop-shadow-sm" viewbox="0 0 36 36">
+              <!-- Track -->
+              <path class="text-neutral-800" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+              <!-- Indicator: % gastado vs límite máximo -->
+              <path id="svg-spend-arc" class="text-cream" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="0, 100" stroke-linecap="round" stroke-width="3.2"></path>
+            </svg>
+            <div class="absolute text-center">
+              <span id="metric-spend-pct" class="text-xs font-bold text-neutral-100 font-mono">0<span class="text-[9px] align-top text-neutral-400">%</span></span>
+              <span class="block text-[7px] font-mono text-neutral-400 uppercase -mt-0.5">Gastado</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric 1: Saldo en el banco (Saldo disponible) -->
+        <div class="lg:col-span-3 text-left pl-0 sm:pl-3 border-l border-transparent sm:border-white/[0.08] cursor-pointer group" id="card-trigger-balance" title="Click para añadir ingreso o gasto">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <p class="text-xs font-medium text-neutral-400 tracking-wide uppercase font-mono">Saldo en el banco</p>
+            </div>
+            <span class="text-[10px] text-emerald-400 opacity-0 group-hover:opacity-100 font-mono transition">+ Movimiento</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-semibold tracking-tight text-white flex items-baseline font-mono">
+            <span id="metric-balance">0</span>
+            <span class="text-xs md:text-sm font-normal text-neutral-400 ml-1 active-currency-symbol">Q</span>
+          </div>
+          <p class="text-[11px] text-emerald-400/90 mt-0.5 flex items-center gap-1 font-medium">
+            <span>Disponible para operar</span>
+          </p>
+        </div>
+
+        <!-- Metric 2: Nuestros Ahorros (Con opción directa de mover ingresos) -->
+        <div class="lg:col-span-3 text-left pl-0 sm:pl-3 border-l border-transparent sm:border-white/[0.08] cursor-pointer group" id="card-trigger-savings" title="Click para mover ingresos o añadir ahorro">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cream inline-block"></span>
+              <p class="text-xs font-medium text-neutral-400 tracking-wide uppercase font-mono">Nuestros Ahorros</p>
+            </div>
+            <span class="text-[10px] text-cream opacity-0 group-hover:opacity-100 font-mono transition">+ Mover ingreso</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-semibold tracking-tight text-white flex items-baseline font-mono">
+            <span id="metric-profit">0</span>
+            <span class="text-xs md:text-sm font-normal text-neutral-400 ml-1 active-currency-symbol">Q</span>
+          </div>
+          <p class="text-[11px] text-cream/80 mt-0.5 flex items-center gap-1 font-medium">
+            <span id="metric-savings-sub">Acumulado en reserva</span>
+          </p>
+        </div>
+
+        <!-- Metric 3: Gastos Mensuales -->
+        <div class="lg:col-span-2 text-left pl-0 sm:pl-3 border-l border-transparent sm:border-white/[0.08] cursor-pointer group" id="card-trigger-expenses" title="Click para registrar gasto">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span>
+              <p class="text-xs font-medium text-neutral-400 tracking-wide uppercase font-mono">Gastos mensuales</p>
+            </div>
+            <span class="text-[10px] text-rose-400 opacity-0 group-hover:opacity-100 font-mono transition">+ Gasto</span>
+          </div>
+          <div class="text-2xl md:text-3xl font-semibold tracking-tight text-white flex items-baseline font-mono">
+            <span id="metric-payout">0</span>
+            <span class="text-xs md:text-sm font-normal text-neutral-400 ml-1 active-currency-symbol">Q</span>
+          </div>
+          <p class="text-[11px] text-neutral-400 mt-0.5" id="metric-expenses-sub">
+            Salidas del periodo
+          </p>
+        </div>
+
+      </section>
+      <!-- END: HeroMetricsSection -->
+
+      <!-- BEGIN: CategoryFilterPills + Selector de Moneda (Q o $) -->
+      <section aria-label="Categorías de pago" class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        
+        <!-- Píldoras de Filtro de Movimientos (Desplazable en móvil) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-1">
+          <button class="cat-pill px-3.5 py-1.5 rounded-full bg-cream text-neutral-950 text-xs font-semibold shadow-pill-glow transition shrink-0" data-category="Todos" type="button">Todos</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-full border border-white/[0.08] text-xs text-neutral-400 hover:text-white hover:border-white/20 transition font-medium shrink-0" data-category="Ingresos" type="button">Ingresos</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-full border border-white/[0.08] text-xs text-neutral-400 hover:text-white hover:border-white/20 transition font-medium shrink-0" data-category="Ahorros" type="button">Ahorros</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-full border border-white/[0.08] text-xs text-neutral-400 hover:text-white hover:border-white/20 transition font-medium shrink-0" data-category="Gastos" type="button">Gastos</button>
+          
+          <!-- Botón + para Añadir Movimiento -->
+          <button id="btn-quick-add" aria-label="Añadir transacción" title="Añadir Ingreso, Gasto o Ahorro" class="w-7 h-7 rounded-full border border-white/[0.08] flex items-center justify-center text-neutral-400 hover:text-cream hover:border-white/30 transition text-sm font-semibold shrink-0" type="button">
+            +
+          </button>
+        </div>
+
+        <!-- Selector de Moneda (Q o $) & Acciones Rápidas -->
+        <div class="flex items-center gap-2.5">
+          <!-- Moneda Toggle: Quetzales vs Dólares -->
+          <div class="flex items-center bg-neutral-950/70 border border-white/[0.08] p-1 rounded-full text-xs font-mono">
+            <button id="btn-currency-gtq" class="curr-btn px-3 py-1 rounded-full bg-cream text-neutral-950 font-bold transition shadow-sm" type="button">
+              Q (GTQ)
+            </button>
+            <button id="btn-currency-usd" class="curr-btn px-3 py-1 rounded-full text-neutral-400 hover:text-white font-medium transition" type="button">
+              $ (USD)
+            </button>
+          </div>
+
+          <!-- Botón de Mover a Ahorros -->
+          <button id="btn-open-move-savings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cream/20 bg-cream/10 text-cream text-xs font-mono hover:bg-cream hover:text-neutral-950 transition active:scale-95 shadow-sm" type="button">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span class="hidden sm:inline">Mover a Ahorros</span>
+            <span class="sm:hidden">Ahorrar</span>
+          </button>
+        </div>
+
+      </section>
+      <!-- END: CategoryFilterPills -->
+
+      <!-- BEGIN: ContentDashboardGrid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+        <!-- ============================================================== -->
+        <!-- COLUMNA IZQUIERDA: CALENDARIO ANCHO ARRIBA, METAS DEBAJO       -->
+        <!-- Y MOVIMIENTOS RECIENTES AL FINAL                               -->
+        <!-- ============================================================== -->
+        <section aria-label="Gestor de Finanzas" class="lg:col-span-8 crisp-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between shadow-card-subtle">
+          
+          <!-- Step Line Indicator -->
+          <div class="py-2 hidden sm:block">
+            <div class="flex items-center justify-between text-neutral-500 relative">
+              <div class="absolute left-10 right-10 top-1/2 h-[1px] bg-white/[0.08] -translate-y-1/2"></div>
+              <span class="w-2.5 h-2.5 rounded-full bg-cream relative z-10 ring-4 ring-[#101216] ml-12"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cream relative z-10 ring-4 ring-[#101216]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cream relative z-10 ring-4 ring-[#101216] mr-12"></span>
+            </div>
+          </div>
+
+          <!-- ============================================================== -->
+          <!-- 1. BLOQUE DE CALENDARIO: ANCHO COMPLETO (ARRIBA)               -->
+          <!-- "el bloque de calendario, hazlo mas ancho digamos, que cubra   -->
+          <!-- la parte de arriba de ese cuadro"                              -->
+          <!-- ============================================================== -->
+          <div id="calendar-mini-panel" class="w-full rounded-2xl p-4 crisp-subpanel flex flex-col justify-between cursor-pointer hover:border-white/20 transition-all duration-200 group mb-4" title="Click para abrir el calendario y programar recordatorios de pago">
+            
+            <!-- Header Calendario Ancho -->
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.06]">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-neutral-200 uppercase tracking-wider font-mono">Calendario de Pagos</span>
+                <span class="text-[10px] text-neutral-500 font-mono hidden sm:inline">• Monocromático</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-cream font-mono font-bold" id="calendar-mini-month">Noviembre 2026</span>
+                <span class="text-[10px] text-neutral-400 group-hover:text-cream font-mono transition flex items-center gap-1">
+                  <span>Abrir / Programar</span>
+                  <svg class="w-3.5 h-3.5 transform group-hover:scale-110 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- Días de la semana -->
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-xs text-neutral-500 font-mono font-semibold mb-1">
+              <span>DOM</span><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span>
+            </div>
+
+            <!-- Cuadrícula ancha de días (30/31 días sobrios, monocromo) -->
+            <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs font-mono text-neutral-400" id="calendar-grid">
+              <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- Footer del calendario -->
+            <div class="mt-3 pt-2 border-t border-white/[0.04] flex items-center justify-between text-[10px] font-mono text-neutral-400">
+              <span class="group-hover:text-neutral-300 transition">Haz clic en cualquier día para programar pagos o recordatorios</span>
+              <span id="calendar-reminder-count" class="text-cream font-bold">0 pagos activos</span>
+            </div>
+          </div>
+
+          <!-- ============================================================== -->
+          <!-- 2. METAS DE AHORRO (DEBAJO DEL CALENDARIO)                     -->
+          <!-- "y abajo de ese quede las metas de ahorro"                     -->
+          <!-- ============================================================== -->
+          <div class="w-full rounded-2xl p-4 crisp-subpanel flex flex-col justify-between mb-4">
+            
+            <!-- Header Metas -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-white/[0.06]">
+              <div>
+                <span class="text-xs font-bold text-neutral-200 uppercase tracking-wider font-mono">Metas de Ahorro</span>
+                <span class="text-[10px] text-neutral-500 font-mono block">Distribución del fondo de nuestros ahorros</span>
+              </div>
+              <button id="btn-manage-goals" class="text-[11px] px-3 py-1 rounded-full bg-cream text-neutral-950 font-bold hover:bg-white transition active:scale-95 shadow-sm" type="button">
+                + Gestionar Metas
+              </button>
+            </div>
+
+            <!-- Gráfica de Barras Verticales idéntica a 'Pagar desde' -->
+            <div class="flex items-end justify-between gap-3 h-28 my-1 px-2" id="goals-bars-container">
+              <!-- Se generan dinámicamente: Carro, Casa, etc. -->
+            </div>
+
+            <!-- Selector pill tags para las metas -->
+            <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] mt-2 pt-2 border-t border-white/[0.05] overflow-x-auto no-scrollbar" id="goals-pills-container">
+              <!-- Pills de las metas -->
+            </div>
+
+          </div>
+
+          <!-- ============================================================== -->
+          <!-- 3. PANEL: MOVIMIENTOS RECIENTES                                -->
+          <!-- Con puntos monocromáticos: verde ingreso, rojo gasto, blanco   -->
+          <!-- ============================================================== -->
+          <div class="pt-3 border-t border-white/[0.06] flex flex-col justify-between">
+            
+            <!-- Header Movimientos -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                  <span>Movimientos Recientes</span>
+                  <span id="tx-count-pill" class="px-2 py-0.5 rounded-full text-[10px] bg-neutral-900 border border-white/10 text-neutral-300 font-mono">0</span>
+                </h3>
+                <p class="text-[10px] font-mono text-neutral-400">Si recibes ingresos, muévelos directo a tus ahorros</p>
+              </div>
+
+              <!-- Filtros de Movimientos -->
+              <div class="flex items-center gap-1.5 text-[10px] font-mono" id="tx-filters-bar">
+                <button class="tx-filter-btn px-2.5 py-1 rounded-full bg-cream text-neutral-950 font-bold transition shadow-sm" data-filter="all" type="button">Todos</button>
+                <button class="tx-filter-btn px-2.5 py-1 rounded-full border border-white/10 text-neutral-400 hover:text-white transition font-medium" data-filter="ingreso" type="button">Ingresos</button>
+                <button class="tx-filter-btn px-2.5 py-1 rounded-full border border-white/10 text-neutral-400 hover:text-white transition font-medium" data-filter="gasto" type="button">Gastos</button>
+                <button class="tx-filter-btn px-2.5 py-1 rounded-full border border-white/10 text-neutral-400 hover:text-white transition font-medium" data-filter="ahorro" type="button">Ahorros</button>
+              </div>
+            </div>
+
+            <!-- Lista de Movimientos con Scroll -->
+            <div class="my-2 max-h-44 overflow-y-auto space-y-1.5 pr-1" id="transactions-items-container">
+              <!-- Renderizado dinámico -->
+            </div>
+
+            <!-- Footer: Leyenda monocromática con solo los puntos y acción de mover a ahorros -->
+            <div class="pt-2 mt-1 border-t border-white/[0.04] flex items-center justify-between text-[10px] font-mono">
+              <div class="flex items-center gap-3 text-neutral-400">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Ingreso
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span> Gasto
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-white inline-block"></span> Ahorro
+                </span>
+              </div>
+              <button id="btn-quick-move-footer" class="text-cream hover:underline font-bold flex items-center gap-1 transition" type="button">
+                <span>Mover fondos a ahorros →</span>
+              </button>
+            </div>
+
+          </div>
+
+        </section>
+        <!-- END: LeftMainServiceCard -->
+
+        <!-- ============================================================== -->
+        <!-- COLUMNA DERECHA: PRÓXIMOS RECORDATORIOS & DINERO INVERTIDO     -->
+        <!-- ============================================================== -->
+        <aside aria-label="Recordatorios y cartera de inversión" class="lg:col-span-4 flex flex-col gap-4">
+          
+          <!-- ============================================================== -->
+          <!-- Widget 1: PRÓXIMOS RECORDATORIOS (Reemplazo de Unsplash Pro)   -->
+          <!-- "donde dice unspash pro, que aparezcan los 2 recordatorios     -->
+          <!-- más recientes a pasar"                                         -->
+          <!-- ============================================================== -->
+          <div class="crisp-panel rounded-3xl p-5 flex flex-col justify-between relative shadow-card-subtle transition-all duration-200 hover:border-white/15" id="card-upcoming-reminders">
+            
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.06]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-cream shadow-inner">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold text-white tracking-tight">Próximos Pagos</h3>
+                  <p class="text-[10px] text-neutral-400">Los 2 recordatorios más cercanos</p>
+                </div>
+              </div>
+              <button id="btn-open-add-reminder-widget" class="text-[10px] px-2.5 py-1 rounded-full bg-neutral-900 border border-white/10 text-neutral-300 hover:text-white hover:border-white/20 transition font-mono" type="button">
+                + Programar
+              </button>
+            </div>
+
+            <!-- Contenedor dinámico de los 2 recordatorios más cercanos -->
+            <div class="space-y-2 my-1" id="upcoming-reminders-container">
+              <!-- Renderizado dinámico -->
+            </div>
+
+            <div class="mt-2 pt-2 border-t border-white/[0.04] flex items-center justify-between text-[10px] font-mono text-neutral-500">
+              <span>Gestiona fechas desde el Calendario</span>
+              <button id="btn-view-all-reminders" class="text-cream hover:underline font-bold" type="button">Ver todos →</button>
+            </div>
+
+          </div>
+
+          <!-- ============================================================== -->
+          <!-- Widget 2: DINERO INVERTIDO (Dólares y Conversión a Q)           -->
+          <!-- ============================================================== -->
+          <div class="rounded-3xl p-5 bg-cream text-neutral-950 flex flex-col justify-between relative shadow-crisp transition-all duration-200">
+            
+            <!-- Header: Total Invertido -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-neutral-950 text-cream flex items-center justify-center shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+                      <path d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-xs font-extrabold text-neutral-950 uppercase tracking-wider font-mono">Dinero Invertido</h3>
+                    <p class="text-[10px] text-neutral-700 font-medium">Cartera Global Activa</p>
+                  </div>
+                </div>
+                <!-- Botón + Invertir -->
+                <button id="btn-open-invest-modal" class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-neutral-950 text-cream font-mono hover:bg-neutral-800 transition active:scale-95 shadow-sm" type="button">
+                  + Invertir
+                </button>
+              </div>
+
+              <!-- Main Sum: En Dólares y su conversión a Q -->
+              <div class="my-2.5">
+                <div class="text-2xl sm:text-3xl font-extrabold text-neutral-950 flex items-baseline tracking-tight font-mono">
+                  <span class="text-lg text-neutral-700 mr-1">$</span><span id="invest-usd-display">0</span>
+                  <span class="text-xs text-neutral-700 font-bold ml-1.5 uppercase font-mono">USD</span>
+                </div>
+                <!-- Conversión directa a Quetzales (Q) -->
+                <div class="flex items-center gap-1.5 text-xs font-mono font-bold text-neutral-700 mt-1">
+                  <span class="text-neutral-500 font-normal">≈</span>
+                  <span class="text-neutral-950 font-black">Q <span id="invest-gtq-display">0</span></span>
+                  <span class="text-[10px] text-neutral-500 font-normal">GTQ (T.C. 7.80)</span>
+                </div>
+                <p class="text-[10px] text-neutral-600 font-medium mt-1" id="invest-sub-summary">Sin inversiones registradas</p>
+              </div>
+
+              <!-- GRÁFICA DE PASTEL / PAI INTERACTIVA -->
+              <div class="my-3 p-3 rounded-2xl bg-neutral-950/[0.04] border border-neutral-950/10">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[9px] font-mono font-bold text-neutral-700 uppercase tracking-wider">Gráfica de Pastel (Pai)</span>
+                  <span class="text-[9px] font-mono font-bold text-neutral-600" id="pie-interactive-hint">Toca una rebanada</span>
+                </div>
+
+                <div class="relative flex items-center justify-center py-1">
+                  <!-- SVG Pie / Donut Chart -->
+                  <svg id="invest-pie-svg" class="w-36 h-36 drop-shadow-sm" viewBox="0 0 180 180">
+                    <!-- Arcos de la gráfica de pastel -->
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                    <span class="text-[8px] uppercase tracking-widest font-mono text-neutral-500 font-bold">Total</span>
+                    <span id="pie-center-label" class="text-xs font-black font-mono text-neutral-950">0%</span>
+                  </div>
+                </div>
+
+                <!-- CALLOUT: "En qué tenemos más invertido" con conversión $ y Q -->
+                <div class="mt-2 p-2 rounded-xl bg-neutral-950 text-cream flex items-center justify-between shadow-sm">
+                  <div>
+                    <span class="text-[8px] uppercase tracking-wider font-mono text-neutral-400 block font-bold">En qué tenemos más invertido:</span>
+                    <strong class="text-[11px] font-bold text-white font-mono" id="top-invested-name">Sin inversiones</strong>
+                    <span class="text-[9px] text-cream/90 font-mono block mt-0.5" id="top-invested-conversion">$ 0 USD ≈ Q 0</span>
+                  </div>
+                  <span id="top-invested-pct" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-800 text-cream font-mono">
+                    0%
+                  </span>
+                </div>
+              </div>
+
+              <!-- Desglose exacto de en qué lugares va el dinero invertido -->
+              <div class="space-y-1.5 pt-1 text-[11px] font-mono" id="investments-list-items">
+                <!-- Se llena dinámicamente -->
+              </div>
+
+            </div>
+
+            <!-- Footer Action -->
+            <div class="mt-3 pt-2 border-t border-neutral-900/10 flex items-center justify-between">
+              <span class="text-[10px] text-neutral-700 font-medium">1 USD ≈ 7.80 Q</span>
+              <button id="btn-add-investment-footer" class="text-[10px] font-bold text-neutral-950 hover:underline flex items-center gap-1 uppercase tracking-wider" type="button">
+                + Añadir inversión →
+              </button>
+            </div>
+
+          </div>
+          <!-- END: Widget 2 -->
+
+        </aside>
+        <!-- END: RightSideWidgets -->
+
+      </div>
+      <!-- END: ContentDashboardGrid -->
+
+    </main>
+    <!-- END: GlassDashboardMainCard -->
+
+  </div>
+  <!-- END: Main Dashboard Layout Wrapper -->
+
+  <!-- BEGIN: Floating Navigation Bar for Mobile (Teléfonos) -->
+  <nav aria-label="Navegación móvil" class="flex md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 bg-[#16181D]/90 backdrop-blur-md border border-white/10 rounded-full px-5 py-2.5 shadow-2xl items-center gap-6">
+    <button id="mob-tab-home" class="text-cream p-1" title="Inicio">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <button id="mob-tab-add" class="w-8 h-8 rounded-full bg-cream text-neutral-950 flex items-center justify-center font-bold text-lg shadow-pill-glow" title="Añadir Movimiento">
+      +
+    </button>
+    <button id="mob-tab-invest" class="text-neutral-400 hover:text-white p-1" title="Inversiones">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <button id="mob-tab-calendar" class="text-neutral-400 hover:text-white p-1" title="Calendario">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES FLOTANTES CON ANIMACIÓN                                       -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. MODAL: CALENDARIO EXPANDIDO Y RECORDATORIOS DE PAGO -->
+  <div id="modal-calendar" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
+    <div class="bg-[#13151A] border border-white/15 rounded-3xl p-5 sm:p-6 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl relative modal-content transform scale-95 opacity-0">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-cream text-neutral-950 flex items-center justify-center font-bold text-xs">
+            CAL
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">Calendario de Pagos y Recordatorios</h3>
+            <p class="text-[10px] sm:text-[11px] font-mono text-neutral-400">Programa fechas en las que toca algún pago o recordatorio</p>
+          </div>
+        </div>
+        <button class="btn-close-calendar text-neutral-400 hover:text-white text-lg font-bold p-1" type="button">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        
+        <!-- Cuadrícula del Calendario Completo -->
+        <div class="md:col-span-7 crisp-subpanel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.06]">
+            <span class="text-xs font-bold text-white font-mono">Noviembre 2026</span>
+            <span class="text-[10px] font-mono text-neutral-400">Selecciona un día</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-neutral-500 font-semibold mb-1">
+            <span>D</span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-xs font-mono text-neutral-300" id="calendar-expanded-grid">
+            <!-- Días interactivos -->
+          </div>
+        </div>
+
+        <!-- Formulario para agregar recordatorio / pago -->
+        <div class="md:col-span-5 flex flex-col justify-between">
+          <form id="form-add-reminder" class="space-y-3">
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider font-mono">Nuevo Recordatorio de Pago</h4>
+
+            <div>
+              <label class="block text-[10px] font-mono text-neutral-400 mb-1">Día del Mes seleccionado *</label>
+              <input id="reminder-day" type="number" min="1" max="31" value="1" required class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream"/>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono text-neutral-400 mb-1">Concepto / Pago *</label>
+              <input id="reminder-title" type="text" placeholder="Ej: Tarjeta de crédito, Seguro, Luz..." required class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white text-xs focus:outline-none focus:border-cream"/>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-mono text-neutral-400 mb-1">Monto estimado</label>
+                <input id="reminder-amount" type="number" step="any" placeholder="0.00" class="w-full px-2.5 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream"/>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-neutral-400 mb-1">Moneda</label>
+                <select id="reminder-currency" class="w-full px-2.5 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream">
+                  <option value="GTQ">Q (GTQ)</option>
+                  <option value="USD">$ (USD)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2 rounded-xl bg-cream text-neutral-950 font-bold text-xs hover:bg-white transition active:scale-95 shadow-sm">
+              + Guardar Recordatorio
+            </button>
+          </form>
+
+          <div class="mt-4 pt-3 border-t border-white/10">
+            <h5 class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider font-mono mb-2">Recordatorios Programados</h5>
+            <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1" id="calendar-reminders-list">
+              <!-- Items de recordatorios -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. MODAL: GESTIONAR METAS DE AHORRO -->
+  <div id="modal-goals" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
+    <div class="bg-[#13151A] border border-white/15 rounded-3xl p-5 sm:p-6 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl relative modal-content transform scale-95 opacity-0">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-cream"></span>
+          <h3 class="text-base font-bold text-white">Metas con nuestros Ahorros</h3>
+        </div>
+        <button class="btn-close-goals text-neutral-400 hover:text-white text-lg font-bold p-1" type="button">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="p-3 rounded-2xl bg-neutral-900 border border-white/10">
+          <p class="text-[10px] font-mono text-neutral-400 uppercase">Fondo Total en Nuestros Ahorros</p>
+          <p class="text-xl font-bold font-mono text-cream" id="modal-goals-total-savings">Q 0</p>
+          <p class="text-[10px] text-neutral-400 mt-0.5">Asigna qué cantidad o porcentaje va para cada objetivo.</p>
+        </div>
+
+        <form id="form-add-goal" class="space-y-3">
+          <h4 class="text-xs font-bold text-white font-mono">Añadir o Asignar Meta</h4>
+          
+          <div>
+            <label class="block text-[10px] font-mono text-neutral-300 mb-1">Nombre de la Meta *</label>
+            <input id="goal-name-input" type="text" placeholder="Ej: Carro, Casa, Viaje..." required class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white text-xs focus:outline-none focus:border-cream"/>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-mono text-neutral-300 mb-1">Monto Asignado *</label>
+              <input id="goal-amount-input" type="number" step="any" min="1" placeholder="Ej: 10000" required class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream"/>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-neutral-300 mb-1">Moneda</label>
+              <select id="goal-currency-input" class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream">
+                <option value="GTQ">Quetzales (Q)</option>
+                <option value="USD">Dólares ($)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2 rounded-xl bg-cream text-neutral-950 font-bold text-xs hover:bg-white transition active:scale-95 shadow-sm">
+            Guardar Meta de Ahorro
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-white/10">
+          <h5 class="text-[10px] font-bold text-neutral-400 uppercase font-mono mb-2">Metas Actuales y Distribución</h5>
+          <div class="space-y-2 max-h-40 overflow-y-auto pr-1" id="modal-goals-list">
+            <!-- Lista interactiva de metas -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. MODAL: ¿EN QUÉ INVERTIMOS Y CUÁNTO? (DÓLARES O EN Q) -->
+  <div id="modal-invest" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
+    <div class="bg-[#13151A] border border-white/15 rounded-3xl p-5 sm:p-6 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl relative modal-content transform scale-95 opacity-0">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-cream text-neutral-950 flex items-center justify-center font-bold text-xs">
+            INV
+          </div>
+          <h3 class="text-base font-bold text-white">¿En qué invertimos y cuánto?</h3>
+        </div>
+        <button class="btn-close-invest text-neutral-400 hover:text-white text-lg font-bold p-1" type="button">✕</button>
+      </div>
+
+      <form id="form-invest" class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono text-neutral-300 mb-1">¿En qué invertimos? (Activo / Instrumento) *</label>
+          <input id="invest-input-name" type="text" placeholder="Ej: S&P 500, Bienes Raíces, Bitcoin, Bonos..." required class="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-white/10 text-white text-xs focus:outline-none focus:border-cream"/>
+          
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" class="preset-chip text-[10px] px-2 py-0.5 rounded-full bg-neutral-900 border border-white/10 text-neutral-400 hover:text-white transition">S&P 500</button>
+            <button type="button" class="preset-chip text-[10px] px-2 py-0.5 rounded-full bg-neutral-900 border border-white/10 text-neutral-400 hover:text-white transition">Bienes Raíces</button>
+            <button type="button" class="preset-chip text-[10px] px-2 py-0.5 rounded-full bg-neutral-900 border border-white/10 text-neutral-400 hover:text-white transition">Cripto (BTC/ETH)</button>
+            <button type="button" class="preset-chip text-[10px] px-2 py-0.5 rounded-full bg-neutral-900 border border-white/10 text-neutral-400 hover:text-white transition">Renta Fija</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-mono text-neutral-300 mb-1">¿Cuánto invertimos? *</label>
+            <input id="invest-input-amount" type="number" step="any" min="1" placeholder="0.00" required class="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream"/>
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-neutral-300 mb-1">Moneda *</label>
+            <select id="invest-input-currency" class="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream">
+              <option value="USD">En Dólares ($)</option>
+              <option value="GTQ">En Quetzales (Q)</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="text-[10px] font-mono text-neutral-400">
+          La <strong>gráfica de pai</strong> se recalculará instantáneamente mostrando en qué activo tenemos más invertido.
+        </p>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="btn-close-invest px-4 py-2 rounded-xl border border-white/10 text-neutral-400 hover:text-white text-xs">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cream text-neutral-950 font-bold text-xs hover:bg-white transition">Registrar Inversión</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- 4. MODAL: REGISTRAR INGRESOS, GASTOS O MOVER A AHORROS -->
+  <div id="modal-transactions" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
+    <div class="bg-[#13151A] border border-white/15 rounded-3xl p-5 sm:p-6 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl relative modal-content transform scale-95 opacity-0">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-cream"></span>
+          <h3 class="text-base font-bold text-white">Registrar Movimiento Financiero</h3>
+        </div>
+        <button class="btn-close-tx text-neutral-400 hover:text-white text-lg font-bold p-1" type="button">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4 font-mono text-xs">
+        <button type="button" id="tab-opt-income" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-center transition">
+          + Ingreso
+        </button>
+        <button type="button" id="tab-opt-expense" class="py-2 rounded-xl bg-neutral-900 border border-white/10 text-neutral-400 font-medium text-center hover:text-white transition">
+          - Gasto
+        </button>
+        <button type="button" id="tab-opt-move" class="py-2 rounded-xl bg-neutral-900 border border-white/10 text-neutral-400 font-medium text-center hover:text-white transition">
+          → Ahorros
+        </button>
+      </div>
+
+      <form id="form-transaction" class="space-y-3.5">
+        <div>
+          <label class="block text-[10px] font-mono text-neutral-300 mb-1" id="tx-label-desc">Concepto del Ingreso *</label>
+          <input id="tx-input-desc" type="text" placeholder="Ej: Sueldo, Venta, Freelance..." required class="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-white/10 text-white text-xs focus:outline-none focus:border-cream"/>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono text-neutral-300 mb-1">Monto *</label>
+            <input id="tx-input-amount" type="number" step="any" min="0.01" placeholder="0.00" required class="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream"/>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono text-neutral-300 mb-1">Moneda *</label>
+            <select id="tx-input-currency" class="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-cream">
+              <option value="GTQ">Quetzales (Q)</option>
+              <option value="USD">Dólares ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tx-move-to-savings-box" class="p-3 rounded-2xl bg-neutral-900/80 border border-cream/20">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="tx-check-move-savings" type="checkbox" class="rounded bg-neutral-800 border-white/20 text-cream focus:ring-0"/>
+            <span class="text-xs font-semibold text-cream">¿Mover parte a Ahorros inmediatamente?</span>
+          </label>
+          <div id="tx-move-amount-container" class="mt-2 hidden">
+            <input id="tx-input-move-amount" type="number" step="any" placeholder="Monto a transferir a ahorros" class="w-full px-2.5 py-1.5 rounded-lg bg-neutral-800 border border-white/10 text-white font-mono text-xs"/>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="btn-close-tx px-4 py-2 rounded-xl border border-white/10 text-neutral-400 hover:text-white text-xs">Cancelar</button>
+          <button type="submit" id="tx-submit-btn" class="px-5 py-2 rounded-xl bg-cream text-neutral-950 font-bold text-xs hover:bg-white transition">Guardar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-neutral-900 border border-cream text-cream text-xs font-mono shadow-2xl flex items-center gap-2 transform translate-y-8 opacity-0 pointer-events-none transition-all duration-300">
+    <span class="w-2 h-2 rounded-full bg-cream"></span>
+    <span id="toast-text">Acción completada con éxito</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: LÓGICA COMPLETA, INICIO EN 0 Y REACTIVIDAD               -->
+  <!-- ===================================================================== -->
+  <script>
+    (function() {
+      // Tipo de cambio estándar (1 USD = 7.80 GTQ)
+      const EXCHANGE_RATE = 7.80;
+
+      // Estado activo de moneda ('GTQ' o 'USD')
+      let activeCurrency = localStorage.getItem('df_cur') || 'GTQ';
+
+      // =========================================================================
+      // INICIO EN CERO (0) - Requerimiento explícito: "empieza todo de 0"
+      // Si es una visita fresca o versión 5, arranca limpio desde cero
+      // =========================================================================
+      const VERSION_KEY = 'df_clean_zero_v5';
+      const hasInitializedZero = localStorage.getItem(VERSION_KEY) === 'true';
+
+      if (!hasInitializedZero) {
+        localStorage.clear();
+        localStorage.setItem(VERSION_KEY, 'true');
+      }
+
+      let balanceAmount = parseFloat(localStorage.getItem('df_balance')) || 0;
+      let savingsAmount = parseFloat(localStorage.getItem('df_savings')) || 0;
+      let expensesAmount = parseFloat(localStorage.getItem('df_expenses')) || 0;
+      let maxMonthlySpend = parseFloat(localStorage.getItem('df_max_spend')) || 10000;
+
+      let investments = JSON.parse(localStorage.getItem('df_investments_v5')) || [];
+      let goals = JSON.parse(localStorage.getItem('df_goals_v5')) || [];
+      let reminders = JSON.parse(localStorage.getItem('df_reminders_v5')) || [];
+      let transactions = JSON.parse(localStorage.getItem('df_tx_list_v5')) || [];
+
+      let selectedGoalId = goals[0]?.id || null;
+      let currentTxType = 'ingreso';
+      let activeTxFilter = 'all';
+
+      function saveStorage() {
+        localStorage.setItem('df_balance', balanceAmount);
+        localStorage.setItem('df_savings', savingsAmount);
+        localStorage.setItem('df_expenses', expensesAmount);
+        localStorage.setItem('df_max_spend', maxMonthlySpend);
+        localStorage.setItem('df_investments_v5', JSON.stringify(investments));
+        localStorage.setItem('df_goals_v5', JSON.stringify(goals));
+        localStorage.setItem('df_reminders_v5', JSON.stringify(reminders));
+        localStorage.setItem('df_tx_list_v5', JSON.stringify(transactions));
+        localStorage.setItem('df_cur', activeCurrency);
+      }
+
+      function toGTQ(amt, cur) {
+        return cur === 'USD' ? amt * EXCHANGE_RATE : amt;
+      }
+      function toUSD(amt, cur) {
+        return cur === 'GTQ' ? amt / EXCHANGE_RATE : amt;
+      }
+      function convertToActive(amt, cur) {
+        if (activeCurrency === 'GTQ') return toGTQ(amt, cur);
+        return toUSD(amt, cur);
+      }
+      function formatNum(n) {
+        return new Intl.NumberFormat('es-GT', { maximumFractionDigits: 0 }).format(n);
+      }
+      function formatCompact(n) {
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'k';
+        return formatNum(n);
+      }
+      function showToast(text) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        if (!toast) return;
+        toastText.textContent = text;
+        toast.classList.remove('translate-y-8', 'opacity-0');
+        setTimeout(() => toast.classList.add('translate-y-8', 'opacity-0'), 2800);
+      }
+
+      // =========================================================================
+      // ACTUALIZAR MÉTRICAS GENERALES & INDICADOR DE GASTO MENSUAL
+      // Requerimiento: "aqui, que sea un % de lo maximo que nos podemos gastar
+      // en un mes y que diga eso abajo"
+      // =========================================================================
+      function updateMetricsDisplay() {
+        const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+        document.querySelectorAll('.active-currency-symbol').forEach(el => el.textContent = sym);
+
+        const bal = activeCurrency === 'GTQ' ? balanceAmount : balanceAmount / EXCHANGE_RATE;
+        const sav = activeCurrency === 'GTQ' ? savingsAmount : savingsAmount / EXCHANGE_RATE;
+        const exp = activeCurrency === 'GTQ' ? expensesAmount : expensesAmount / EXCHANGE_RATE;
+        const maxSpendActive = activeCurrency === 'GTQ' ? maxMonthlySpend : maxMonthlySpend / EXCHANGE_RATE;
+
+        document.getElementById('metric-balance').textContent = formatNum(bal);
+        document.getElementById('metric-profit').textContent = formatNum(sav);
+        document.getElementById('metric-payout').textContent = formatNum(exp);
+
+        // Indicador de Límite Máximo de Gasto Mensual
+        let spendPercentage = 0;
+        if (maxSpendActive > 0) {
+          spendPercentage = Math.round((exp / maxSpendActive) * 100);
+        }
+        const clampedPct = Math.min(100, Math.max(0, spendPercentage));
+        
+        document.getElementById('metric-spend-pct').innerHTML = `${spendPercentage}<span class="text-[9px] align-top text-neutral-400">%</span>`;
+        const arc = document.getElementById('svg-spend-arc');
+        if (arc) {
+          arc.setAttribute('stroke-dasharray', `${clampedPct}, 100`);
+          if (spendPercentage > 100) {
+            arc.classList.remove('text-cream');
+            arc.classList.add('text-rose-400');
+          } else {
+            arc.classList.remove('text-rose-400');
+            arc.classList.add('text-cream');
+          }
+        }
+        document.getElementById('display-max-spend').textContent = `${sym} ${formatNum(maxSpendActive)}`;
+
+        // Toggles de moneda
+        const btnGtq = document.getElementById('btn-currency-gtq');
+        const btnUsd = document.getElementById('btn-currency-usd');
+        if (activeCurrency === 'GTQ') {
+          btnGtq.className = 'curr-btn px-3 py-1 rounded-full bg-cream text-neutral-950 font-bold transition shadow-sm';
+          btnUsd.className = 'curr-btn px-3 py-1 rounded-full text-neutral-400 hover:text-white font-medium transition';
+        } else {
+          btnUsd.className = 'curr-btn px-3 py-1 rounded-full bg-cream text-neutral-950 font-bold transition shadow-sm';
+          btnGtq.className = 'curr-btn px-3 py-1 rounded-full text-neutral-400 hover:text-white font-medium transition';
+        }
+
+        renderGoalsSection();
+        renderInvestmentsSection();
+        renderTransactionsPanel();
+        renderCalendarMini();
+        renderCalendarExpanded();
+        renderUpcomingRemindersWidget();
+      }
+
+      // =========================================================================
+      // 1. CALENDARIO ANCHO (ARRIBA)
+      // =========================================================================
+      function renderCalendarMini() {
+        const grid = document.getElementById('calendar-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        document.getElementById('calendar-reminder-count').textContent = `${reminders.length} pagos activos`;
+
+        // Días de Noviembre 2026 (1 al 30)
+        for (let d = 1; d <= 30; d++) {
+          const hasReminder = reminders.some(r => r.day === d);
+          const span = document.createElement('span');
+          span.textContent = d;
+
+          if (hasReminder) {
+            span.className = 'cal-day py-1 sm:py-1.5 rounded-full bg-cream text-neutral-950 font-bold shadow-sm transition transform scale-105';
+          } else {
+            span.className = 'py-1 sm:py-1.5 text-neutral-400 hover:text-white transition';
+          }
+
+          grid.appendChild(span);
+        }
+      }
+
+      function renderCalendarExpanded() {
+        const grid = document.getElementById('calendar-expanded-grid');
+        const list = document.getElementById('calendar-reminders-list');
+        if (!grid || !list) return;
+
+        grid.innerHTML = '';
+        list.innerHTML = '';
+
+        const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+
+        for (let d = 1; d <= 30; d++) {
+          const hasReminder = reminders.some(r => r.day === d);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = d;
+
+          if (hasReminder) {
+            btn.className = 'py-2 rounded-xl bg-cream text-neutral-950 font-bold shadow-sm transition transform hover:scale-105';
+          } else {
+            btn.className = 'py-2 rounded-xl bg-neutral-900/60 hover:bg-neutral-800 text-neutral-300 transition';
+          }
+
+          btn.addEventListener('click', () => {
+            document.getElementById('reminder-day').value = d;
+            showToast(`Día ${d} seleccionado para agregar pago`);
+          });
+
+          grid.appendChild(btn);
+        }
+
+        if (reminders.length === 0) {
+          list.innerHTML = '<p class="text-xs text-neutral-500 font-mono py-2 text-center">No hay pagos programados.</p>';
+        } else {
+          reminders.forEach(r => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between text-xs bg-neutral-900/80 px-2.5 py-1.5 rounded-xl border border-white/5 font-mono';
+            const amtStr = r.amount ? ` • ${formatNum(r.amount)} ${r.currency === 'USD' ? '$' : 'Q'}` : '';
+            item.innerHTML = `
+              <div class="truncate">
+                <span class="text-cream font-bold">Día ${r.day}:</span>
+                <span class="text-white ml-1">${r.title}${amtStr}</span>
+              </div>
+              <button class="btn-del-reminder text-neutral-500 hover:text-rose-400 p-1" data-id="${r.id}">✕</button>
+            `;
+            item.querySelector('.btn-del-reminder').addEventListener('click', () => {
+              reminders = reminders.filter(x => x.id !== r.id);
+              saveStorage();
+              renderCalendarMini();
+              renderCalendarExpanded();
+              renderUpcomingRemindersWidget();
+              showToast('Recordatorio eliminado');
+            });
+            list.appendChild(item);
+          });
+        }
+      }
+
+      // =========================================================================
+      // 2. METAS DE AHORRO (DEBAJO DEL CALENDARIO)
+      // =========================================================================
+      function renderGoalsSection() {
+        const barsContainer = document.getElementById('goals-bars-container');
+        const pillsContainer = document.getElementById('goals-pills-container');
+        if (!barsContainer || !pillsContainer) return;
+
+        barsContainer.innerHTML = '';
+        pillsContainer.innerHTML = '';
+
+        const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+        const totalSavingsInActive = activeCurrency === 'GTQ' ? savingsAmount : savingsAmount / EXCHANGE_RATE;
+
+        if (goals.length === 0) {
+          barsContainer.innerHTML = `
+            <div class="w-full flex flex-col items-center justify-center text-center py-6 text-neutral-500 font-mono text-xs">
+              <p>Sin metas asignadas aún.</p>
+              <button id="btn-empty-goals-action" class="text-cream font-bold underline text-[11px] mt-1.5">+ Añadir primera meta (ej. Carro, Casa)</button>
+            </div>
+          `;
+          document.getElementById('btn-empty-goals-action')?.addEventListener('click', () => {
+            openModal('modal-goals');
+          });
+          pillsContainer.innerHTML = '<span class="text-neutral-500 text-[10px] font-mono">Agrega metas para ver el porcentaje asignado.</span>';
+          return;
+        }
+
+        let maxVal = 0;
+        const goalsData = goals.map(g => {
+          const val = convertToActive(g.amount, g.currency);
+          if (val > maxVal) maxVal = val;
+          const pctOfSavings = totalSavingsInActive > 0 ? Math.min(100, Math.round((val / totalSavingsInActive) * 100)) : 0;
+          return { ...g, val, pctOfSavings };
+        });
+
+        let activeGoal = goalsData.find(g => g.id === selectedGoalId) || goalsData[0];
+        if (activeGoal) selectedGoalId = activeGoal.id;
+
+        goalsData.forEach(g => {
+          const isSelected = g.id === selectedGoalId;
+          const barHeightPx = maxVal > 0 ? Math.max(26, Math.round((g.val / maxVal) * 72)) : 30;
+
+          const barCol = document.createElement('div');
+          barCol.className = 'flex-1 flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer group';
+          barCol.title = `${g.name}: ${sym} ${formatNum(g.val)} (${g.pctOfSavings}% del ahorro)`;
+
+          barCol.innerHTML = `
+            <div class="text-center leading-tight">
+              <span class="text-[10px] font-mono font-bold block ${isSelected ? 'text-white font-extrabold' : 'text-neutral-400'}">${formatCompact(g.val)}${sym}</span>
+              <span class="text-[9px] font-mono block ${isSelected ? 'text-cream font-bold' : 'text-neutral-500'}">${g.pctOfSavings}%</span>
+            </div>
+            <div class="w-full rounded-lg transition-all duration-300 ${isSelected ? 'bg-cream shadow-pill-glow' : 'bg-neutral-800 border border-white/[0.06] hover:bg-neutral-700'}" style="height: ${barHeightPx}px"></div>
+          `;
+
+          barCol.addEventListener('click', () => {
+            selectedGoalId = g.id;
+            renderGoalsSection();
+          });
+
+          barsContainer.appendChild(barCol);
+
+          const pillBtn = document.createElement('button');
+          pillBtn.type = 'button';
+          pillBtn.className = isSelected 
+            ? 'wallet-btn active flex-1 py-1 px-2 rounded-full bg-cream text-neutral-950 font-bold text-center shadow-sm truncate text-[10px]'
+            : 'wallet-btn flex-1 py-1 px-2 rounded-full border border-white/10 text-neutral-400 hover:text-white text-center font-medium truncate text-[10px]';
+          pillBtn.textContent = g.name;
+
+          pillBtn.addEventListener('click', () => {
+            selectedGoalId = g.id;
+            renderGoalsSection();
+          });
+
+          pillsContainer.appendChild(pillBtn);
+        });
+      }
+
+      // =========================================================================
+      // 3. WIDGET: LOS 2 RECORDATORIOS MÁS RECIENTES (Reemplaza Unsplash Pro)
+      // Requerimiento: "y donde dice unspash pro, que aparezcan los 2 recordatorios
+      // mas recientes a pasar"
+      // =========================================================================
+      function renderUpcomingRemindersWidget() {
+        const container = document.getElementById('upcoming-reminders-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (reminders.length === 0) {
+          container.innerHTML = `
+            <div class="py-4 text-center font-mono text-neutral-400 text-xs">
+              <p>Sin pagos programados próximos.</p>
+              <button id="btn-empty-reminder-action" class="text-cream text-[11px] underline mt-1">+ Añadir en el Calendario</button>
+            </div>
+          `;
+          document.getElementById('btn-empty-reminder-action')?.addEventListener('click', () => {
+            openModal('modal-calendar');
+          });
+          return;
+        }
+
+        // Ordenar por día más cercano
+        const sorted = reminders.slice().sort((a, b) => a.day - b.day);
+        const top2 = sorted.slice(0, 2);
+
+        top2.forEach(rem => {
+          const sym = rem.currency === 'USD' ? '$' : 'Q';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-neutral-900/80 border border-white/10 font-mono text-xs';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-lg bg-cream text-neutral-950 font-bold text-[10px] shrink-0">
+                Día ${rem.day}
+              </span>
+              <div class="truncate">
+                <span class="font-bold text-white text-xs block truncate">${rem.title}</span>
+                <span class="text-[9px] text-neutral-400">Próximo a pasar</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-bold text-cream text-xs">${rem.amount ? `${formatNum(rem.amount)} ${sym}` : 'Pendiente'}</span>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      // =========================================================================
+      // 4. MOVIMIENTOS RECIENTES (CON PUNTOS VERDE/ROJO/BLANCO)
+      // =========================================================================
+      function renderTransactionsPanel() {
+        const container = document.getElementById('transactions-items-container');
+        const countPill = document.getElementById('tx-count-pill');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        let filtered = transactions.slice();
+        if (activeTxFilter !== 'all') {
+          filtered = filtered.filter(t => t.type === activeTxFilter);
+        }
+
+        if (countPill) countPill.textContent = transactions.length.toString();
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="py-5 text-center text-neutral-500 font-mono text-xs">
+              No hay movimientos en esta vista.
+            </div>
+          `;
+          return;
+        }
+
+        const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+
+        filtered.forEach(tx => {
+          const convertedVal = convertToActive(tx.amount, tx.currency);
+
+          let dotColor = 'bg-white';
+          let typeText = 'Ahorro';
+          let signPrefix = '★';
+
+          if (tx.type === 'ingreso') {
+            dotColor = 'bg-emerald-400';
+            typeText = 'Ingreso';
+            signPrefix = '+';
+          } else if (tx.type === 'gasto') {
+            dotColor = 'bg-rose-400';
+            typeText = 'Gasto';
+            signPrefix = '-';
+          }
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between text-xs bg-neutral-900/60 hover:bg-neutral-900 px-3 py-1.5 rounded-xl border border-white/5 transition';
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+              <div class="truncate">
+                <p class="font-bold text-white text-xs truncate">${tx.desc}</p>
+                <p class="text-[10px] text-neutral-400 font-mono">
+                  ${typeText} • ${tx.date || 'Reciente'} • ${tx.category || 'General'}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0 font-mono">
+              <span class="font-bold text-xs text-neutral-200">
+                ${signPrefix} ${formatNum(convertedVal)} ${sym}
+              </span>
+              ${tx.type === 'ingreso' ? `
+                <button class="btn-move-income px-2 py-0.5 rounded-lg bg-neutral-800 hover:bg-cream hover:text-neutral-950 text-[10px] font-mono text-neutral-300 transition" data-id="${tx.id}">
+                  Mover a Ahorros
+                </button>
+              ` : ''}
+              <button class="btn-del-tx text-neutral-500 hover:text-rose-400 p-0.5 text-xs" data-id="${tx.id}" title="Eliminar">✕</button>
+            </div>
+          `;
+
+          row.querySelector('.btn-del-tx').addEventListener('click', () => {
+            transactions = transactions.filter(x => x.id !== tx.id);
+            saveStorage();
+            renderTransactionsPanel();
+            showToast('Movimiento eliminado');
+          });
+
+          const btnMove = row.querySelector('.btn-move-income');
+          if (btnMove) {
+            btnMove.addEventListener('click', () => {
+              moveIncomeToSavings(tx.id);
+            });
+          }
+
+          container.appendChild(row);
+        });
+      }
+
+      function moveIncomeToSavings(txId) {
+        const tx = transactions.find(t => t.id === txId);
+        if (!tx) return;
+        const sym = tx.currency === 'USD' ? '$' : 'Q';
+        const custom = prompt(`Mover de ingreso "${tx.desc}" a Ahorros:\nDisponible: ${sym} ${formatNum(tx.amount)}\n\n¿Cuánto deseas transferir a Ahorros?`, tx.amount);
+        if (custom === null) return;
+        const val = parseFloat(custom);
+        if (isNaN(val) || val <= 0 || val > tx.amount) {
+          alert('Monto inválido.');
+          return;
+        }
+        const valGTQ = toGTQ(val, tx.currency);
+        if (valGTQ > balanceAmount) {
+          alert('Saldo disponible insuficiente.');
+          return;
+        }
+        balanceAmount -= valGTQ;
+        savingsAmount += valGTQ;
+        
+        transactions.unshift({
+          id: 'tx-' + Date.now(),
+          type: 'ahorro',
+          desc: `Transferido a Ahorros (de ${tx.desc})`,
+          amount: val,
+          currency: tx.currency,
+          date: new Date().toISOString().split('T')[0],
+          category: 'Ahorro'
+        });
+
+        saveStorage();
+        updateMetricsDisplay();
+        showToast(`Se transfirieron ${val} ${sym} a tus Ahorros`);
+      }
+
+      // =========================================================================
+      // 5. DINERO INVERTIDO (DÓLARES Y SU CONVERSIÓN A Q)
+      // =========================================================================
+      function renderInvestmentsSection() {
+        const listContainer = document.getElementById('investments-list-items');
+        const pieSvg = document.getElementById('invest-pie-svg');
+        if (!listContainer || !pieSvg) return;
+
+        listContainer.innerHTML = '';
+        pieSvg.innerHTML = '';
+
+        let totalUSD = 0;
+        let totalGTQ = 0;
+
+        const converted = investments.map(inv => {
+          const valUSD = inv.currency === 'USD' ? inv.amount : inv.amount / EXCHANGE_RATE;
+          const valGTQ = inv.currency === 'GTQ' ? inv.amount : inv.amount * EXCHANGE_RATE;
+          totalUSD += valUSD;
+          totalGTQ += valGTQ;
+          return { ...inv, valUSD, valGTQ };
+        });
+
+        const elUsd = document.getElementById('invest-usd-display');
+        const elGtq = document.getElementById('invest-gtq-display');
+        if (elUsd) elUsd.textContent = formatNum(totalUSD);
+        if (elGtq) elGtq.textContent = formatNum(totalGTQ);
+
+        document.getElementById('invest-sub-summary').textContent = investments.length > 0
+          ? `Diversificado en ${investments.length} activo${investments.length > 1 ? 's' : ''}`
+          : 'Sin inversiones registradas';
+
+        if (converted.length > 0 && totalUSD > 0) {
+          converted.sort((a, b) => b.valUSD - a.valUSD);
+          const top = converted[0];
+          const topPct = Math.round((top.valUSD / totalUSD) * 100);
+
+          document.getElementById('top-invested-name').textContent = top.name;
+          document.getElementById('top-invested-pct').textContent = `${topPct}%`;
+          const convEl = document.getElementById('top-invested-conversion');
+          if (convEl) {
+            convEl.textContent = `$ ${formatNum(top.valUSD)} USD ≈ Q ${formatNum(top.valGTQ)}`;
+          }
+        } else {
+          document.getElementById('top-invested-name').textContent = 'Sin inversiones';
+          document.getElementById('top-invested-pct').textContent = '0%';
+          const convEl = document.getElementById('top-invested-conversion');
+          if (convEl) convEl.textContent = '$ 0 USD ≈ Q 0';
+        }
+
+        const PIE_PALETTE = ['#0D0E11', '#23262E', '#3D4451', '#6B7280', '#9CA3AF', '#4B5563'];
+
+        if (totalUSD > 0 && converted.length > 0) {
+          const cx = 90;
+          const cy = 90;
+          const radius = 62;
+          const strokeWidth = 26;
+
+          let startAngle = 0;
+
+          converted.forEach((item, idx) => {
+            const fraction = item.valUSD / totalUSD;
+            const angle = fraction * 360;
+            const color = PIE_PALETTE[idx % PIE_PALETTE.length];
+            const pct = Math.round(fraction * 100);
+
+            if (converted.length === 1) {
+              const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              circle.setAttribute('cx', cx);
+              circle.setAttribute('cy', cy);
+              circle.setAttribute('r', radius);
+              circle.setAttribute('fill', 'none');
+              circle.setAttribute('stroke', color);
+              circle.setAttribute('stroke-width', strokeWidth);
+              circle.setAttribute('class', 'pie-slice');
+              circle.addEventListener('mouseenter', () => {
+                document.getElementById('pie-center-label').textContent = `${item.name}: 100%`;
+              });
+              pieSvg.appendChild(circle);
+              return;
+            }
+
+            const endAngle = startAngle + angle;
+            const startRad = (startAngle - 90) * Math.PI / 180;
+            const endRad = (endAngle - 90) * Math.PI / 180;
+
+            const x1 = cx + radius * Math.cos(startRad);
+            const y1 = cy + radius * Math.sin(startRad);
+            const x2 = cx + radius * Math.cos(endRad);
+            const y2 = cy + radius * Math.sin(endRad);
+
+            const largeArc = angle > 180 ? 1 : 0;
+            const d = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`;
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', color);
+            path.setAttribute('stroke-width', strokeWidth);
+            path.setAttribute('class', 'pie-slice');
+
+            path.addEventListener('mouseenter', () => {
+              document.getElementById('pie-center-label').textContent = `${pct}%`;
+              document.getElementById('pie-interactive-hint').textContent = `${item.name}: $${formatNum(item.valUSD)} (Q ${formatNum(item.valGTQ)})`;
+            });
+            path.addEventListener('mouseleave', () => {
+              document.getElementById('pie-center-label').textContent = '100%';
+              document.getElementById('pie-interactive-hint').textContent = 'Toca una rebanada';
+            });
+
+            pieSvg.appendChild(path);
+            startAngle += angle;
+          });
+        } else {
+          // Estado vacío del Pie Chart
+          pieSvg.innerHTML = `
+            <circle cx="90" cy="90" r="62" fill="none" stroke="#D9D2C5" stroke-width="26" opacity="0.3"/>
+            <text x="90" y="94" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#777">Vacío</text>
+          `;
+          document.getElementById('pie-center-label').textContent = '0%';
+        }
+
+        if (converted.length === 0) {
+          listContainer.innerHTML = `
+            <div class="py-3 text-center text-neutral-600 font-mono text-[10px]">
+              No hay inversiones registradas.<br/>
+              <button id="btn-empty-invest-prompt" class="text-neutral-950 font-bold underline mt-1">+ Registrar primera inversión</button>
+            </div>
+          `;
+          document.getElementById('btn-empty-invest-prompt')?.addEventListener('click', () => {
+            openModal('modal-invest');
+          });
+          return;
+        }
+
+        converted.forEach((inv, idx) => {
+          const color = PIE_PALETTE[idx % PIE_PALETTE.length];
+          const pct = totalUSD > 0 ? Math.round((inv.valUSD / totalUSD) * 100) : 0;
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between text-neutral-900 bg-neutral-900/5 hover:bg-neutral-900/10 px-2.5 py-1.5 rounded-lg transition';
+          row.innerHTML = `
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${color}"></span>
+              <span class="font-bold text-[10px] truncate">${inv.name}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 font-mono text-right">
+              <div>
+                <span class="font-bold text-[10px] block text-neutral-950">$ ${formatNum(inv.valUSD)} <span class="text-neutral-600 font-normal">(${pct}%)</span></span>
+                <span class="text-[9px] text-neutral-600 block">≈ Q ${formatNum(inv.valGTQ)}</span>
+              </div>
+              <button class="btn-del-inv text-neutral-400 hover:text-rose-600 text-xs p-0.5 ml-1" data-id="${inv.id}" title="Eliminar inversión">✕</button>
+            </div>
+          `;
+
+          row.querySelector('.btn-del-inv').addEventListener('click', (e) => {
+            e.stopPropagation();
+            investments = investments.filter(x => x.id !== inv.id);
+            saveStorage();
+            renderInvestmentsSection();
+            showToast('Inversión eliminada');
+          });
+
+          listContainer.appendChild(row);
+        });
+      }
+
+      // =========================================================================
+      // APERTURA Y CIERRE DE MODALES
+      // =========================================================================
+      function openModal(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          const content = m.querySelector('.modal-content');
+          if (content) {
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+          }
+        });
+      }
+
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        const content = m.querySelector('.modal-content');
+        if (content) {
+          content.classList.remove('scale-100', 'opacity-100');
+          content.classList.add('scale-95', 'opacity-0');
+        }
+        setTimeout(() => m.classList.add('hidden'), 200);
+      }
+
+      // =========================================================================
+      // INICIALIZACIÓN DE EVENTOS
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        updateMetricsDisplay();
+
+        // 1. Toggles de Moneda
+        document.getElementById('btn-currency-gtq')?.addEventListener('click', () => {
+          activeCurrency = 'GTQ';
+          saveStorage();
+          updateMetricsDisplay();
+          showToast('Moneda cambiada a Quetzales (Q)');
+        });
+        document.getElementById('btn-currency-usd')?.addEventListener('click', () => {
+          activeCurrency = 'USD';
+          saveStorage();
+          updateMetricsDisplay();
+          showToast('Moneda cambiada a Dólares ($)');
+        });
+
+        // 2. Ajuste del Límite de Gasto Mensual
+        const promptEditMaxSpend = () => {
+          const currentLimit = activeCurrency === 'GTQ' ? maxMonthlySpend : maxMonthlySpend / EXCHANGE_RATE;
+          const val = prompt(`Introduce tu límite máximo de gasto para este mes (${activeCurrency}):`, currentLimit);
+          if (val !== null) {
+            const parsed = parseFloat(val);
+            if (!isNaN(parsed) && parsed > 0) {
+              maxMonthlySpend = activeCurrency === 'USD' ? parsed * EXCHANGE_RATE : parsed;
+              saveStorage();
+              updateMetricsDisplay();
+              showToast('Límite de gasto mensual actualizado');
+            }
+          }
+        };
+        document.getElementById('btn-edit-max-spend')?.addEventListener('click', promptEditMaxSpend);
+        document.getElementById('circle-spend-trigger')?.addEventListener('click', promptEditMaxSpend);
+
+        // 3. Calendario Ancho & Recordatorios
+        document.getElementById('calendar-mini-panel')?.addEventListener('click', () => {
+          openModal('modal-calendar');
+        });
+        document.getElementById('btn-open-add-reminder-widget')?.addEventListener('click', () => {
+          openModal('modal-calendar');
+        });
+        document.getElementById('btn-view-all-reminders')?.addEventListener('click', () => {
+          openModal('modal-calendar');
+        });
+        document.querySelectorAll('.btn-close-calendar').forEach(btn => {
+          btn.addEventListener('click', () => closeModal('modal-calendar'));
+        });
+
+        document.getElementById('form-add-reminder')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const day = parseInt(document.getElementById('reminder-day').value, 10);
+          const title = document.getElementById('reminder-title').value.trim();
+          const amount = parseFloat(document.getElementById('reminder-amount').value) || 0;
+          const currency = document.getElementById('reminder-currency').value;
+
+          reminders.push({
+            id: 'r-' + Date.now(),
+            day,
+            title,
+            amount,
+            currency
+          });
+          reminders.sort((a, b) => a.day - b.day);
+          saveStorage();
+          renderCalendarMini();
+          renderCalendarExpanded();
+          renderUpcomingRemindersWidget();
+          e.target.reset();
+          document.getElementById('reminder-day').value = day;
+          showToast(`Pago programado para el día ${day}`);
+        });
+
+        // 4. Metas de ahorro
+        document.getElementById('btn-manage-goals')?.addEventListener('click', () => {
+          const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+          const totalInActive = activeCurrency === 'GTQ' ? savingsAmount : savingsAmount / EXCHANGE_RATE;
+          document.getElementById('modal-goals-total-savings').textContent = `${sym} ${formatNum(totalInActive)}`;
+          renderModalGoalsList();
+          openModal('modal-goals');
+        });
+        document.querySelectorAll('.btn-close-goals').forEach(btn => {
+          btn.addEventListener('click', () => closeModal('modal-goals'));
+        });
+
+        function renderModalGoalsList() {
+          const container = document.getElementById('modal-goals-list');
+          if (!container) return;
+          container.innerHTML = '';
+          const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+
+          if (goals.length === 0) {
+            container.innerHTML = '<p class="text-xs text-neutral-500 font-mono py-2 text-center">No hay metas registradas aún.</p>';
+            return;
+          }
+
+          goals.forEach(g => {
+            const val = convertToActive(g.amount, g.currency);
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between text-xs bg-neutral-900 p-2.5 rounded-xl border border-white/5 font-mono';
+            div.innerHTML = `
+              <div>
+                <span class="font-bold text-white">${g.name}</span>
+                <span class="text-neutral-400 ml-1">(${formatNum(val)} ${sym})</span>
+              </div>
+              <button class="btn-del-goal text-neutral-500 hover:text-rose-400 text-xs p-1" data-id="${g.id}">✕</button>
+            `;
+            div.querySelector('.btn-del-goal').addEventListener('click', () => {
+              goals = goals.filter(x => x.id !== g.id);
+              saveStorage();
+              renderGoalsSection();
+              renderModalGoalsList();
+              showToast('Meta eliminada');
+            });
+            container.appendChild(div);
+          });
+        }
+
+        document.getElementById('form-add-goal')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('goal-name-input').value.trim();
+          const amount = parseFloat(document.getElementById('goal-amount-input').value);
+          const currency = document.getElementById('goal-currency-input').value;
+
+          goals.push({
+            id: 'g-' + Date.now(),
+            name,
+            amount,
+            currency
+          });
+          saveStorage();
+          renderGoalsSection();
+          renderModalGoalsList();
+          e.target.reset();
+          showToast(`Meta "${name}" guardada con éxito`);
+        });
+
+        // 5. Inversiones
+        const openInvest = () => openModal('modal-invest');
+        document.getElementById('btn-open-invest-modal')?.addEventListener('click', openInvest);
+        document.getElementById('btn-add-investment-footer')?.addEventListener('click', openInvest);
+        document.getElementById('sidebar-tab-invest')?.addEventListener('click', openInvest);
+        document.getElementById('mob-tab-invest')?.addEventListener('click', openInvest);
+
+        document.querySelectorAll('.btn-close-invest').forEach(btn => {
+          btn.addEventListener('click', () => closeModal('modal-invest'));
+        });
+
+        document.querySelectorAll('.preset-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('invest-input-name').value = btn.textContent.trim();
+          });
+        });
+
+        document.getElementById('form-invest')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('invest-input-name').value.trim();
+          const amount = parseFloat(document.getElementById('invest-input-amount').value);
+          const currency = document.getElementById('invest-input-currency').value;
+
+          investments.push({
+            id: 'inv-' + Date.now(),
+            name,
+            amount,
+            currency
+          });
+          saveStorage();
+          renderInvestmentsSection();
+          closeModal('modal-invest');
+          e.target.reset();
+          showToast(`Inversión registrada en ${name}. Gráfica actualizada.`);
+        });
+
+        // 6. Transacciones (Ingreso, Gasto, Ahorro)
+        const openTx = () => openModal('modal-transactions');
+        document.getElementById('btn-quick-add')?.addEventListener('click', openTx);
+        document.getElementById('card-trigger-balance')?.addEventListener('click', openTx);
+        document.getElementById('card-trigger-savings')?.addEventListener('click', () => {
+          setTxMode('mover');
+          openTx();
+        });
+        document.getElementById('card-trigger-expenses')?.addEventListener('click', () => {
+          setTxMode('gasto');
+          openTx();
+        });
+        document.getElementById('btn-open-move-savings')?.addEventListener('click', () => {
+          setTxMode('mover');
+          openTx();
+        });
+        document.getElementById('sidebar-tab-tx')?.addEventListener('click', openTx);
+        document.getElementById('mob-tab-add')?.addEventListener('click', openTx);
+
+        document.querySelectorAll('.btn-close-tx').forEach(btn => {
+          btn.addEventListener('click', () => closeModal('modal-transactions'));
+        });
+
+        function setTxMode(mode) {
+          currentTxType = mode;
+          const tabIncome = document.getElementById('tab-opt-income');
+          const tabExpense = document.getElementById('tab-opt-expense');
+          const tabMove = document.getElementById('tab-opt-move');
+          const descLabel = document.getElementById('tx-label-desc');
+          const descInput = document.getElementById('tx-input-desc');
+          const saveBox = document.getElementById('tx-move-to-savings-box');
+          const submitBtn = document.getElementById('tx-submit-btn');
+
+          tabIncome.className = 'py-2 rounded-xl border font-medium text-center transition ' + (mode === 'ingreso' ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold' : 'bg-neutral-900 border-white/10 text-neutral-400');
+          tabExpense.className = 'py-2 rounded-xl border font-medium text-center transition ' + (mode === 'gasto' ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 font-bold' : 'bg-neutral-900 border-white/10 text-neutral-400');
+          tabMove.className = 'py-2 rounded-xl border font-medium text-center transition ' + (mode === 'mover' ? 'bg-cream text-neutral-950 font-bold shadow-sm' : 'bg-neutral-900 border-white/10 text-neutral-400');
+
+          if (mode === 'ingreso') {
+            descLabel.textContent = 'Concepto del Ingreso *';
+            descInput.placeholder = 'Ej: Sueldo, Venta, Freelance...';
+            saveBox.classList.remove('hidden');
+            submitBtn.textContent = 'Guardar Ingreso';
+          } else if (mode === 'gasto') {
+            descLabel.textContent = 'Concepto del Gasto *';
+            descInput.placeholder = 'Ej: Supermercado, Alquiler, Gasolina...';
+            saveBox.classList.add('hidden');
+            submitBtn.textContent = 'Registrar Gasto';
+          } else if (mode === 'mover') {
+            descLabel.textContent = 'Propósito del Ahorro *';
+            descInput.placeholder = 'Ej: Fondo de Reserva, Ahorro para Casa...';
+            saveBox.classList.add('hidden');
+            submitBtn.textContent = 'Mover a Ahorros';
+          }
+        }
+
+        document.getElementById('tab-opt-income')?.addEventListener('click', () => setTxMode('ingreso'));
+        document.getElementById('tab-opt-expense')?.addEventListener('click', () => setTxMode('gasto'));
+        document.getElementById('tab-opt-move')?.addEventListener('click', () => setTxMode('mover'));
+
+        const checkMove = document.getElementById('tx-check-move-savings');
+        const moveCont = document.getElementById('tx-move-amount-container');
+        checkMove?.addEventListener('change', () => {
+          if (checkMove.checked) {
+            moveCont.classList.remove('hidden');
+            const total = parseFloat(document.getElementById('tx-input-amount').value) || 0;
+            document.getElementById('tx-input-move-amount').value = total > 0 ? (total * 0.3).toFixed(0) : '';
+          } else {
+            moveCont.classList.add('hidden');
+          }
+        });
+
+        document.getElementById('form-transaction')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const desc = document.getElementById('tx-input-desc').value.trim();
+          const amount = parseFloat(document.getElementById('tx-input-amount').value);
+          const currency = document.getElementById('tx-input-currency').value;
+
+          const amountInGTQ = toGTQ(amount, currency);
+
+          if (currentTxType === 'ingreso') {
+            balanceAmount += amountInGTQ;
+            if (checkMove?.checked) {
+              const toMove = parseFloat(document.getElementById('tx-input-move-amount').value) || 0;
+              const moveInGTQ = toGTQ(toMove, currency);
+              if (moveInGTQ > 0 && moveInGTQ <= balanceAmount) {
+                balanceAmount -= moveInGTQ;
+                savingsAmount += moveInGTQ;
+              }
+            }
+            showToast(`Ingreso de ${amount} ${currency === 'USD' ? '$' : 'Q'} añadido`);
+          } else if (currentTxType === 'gasto') {
+            balanceAmount = Math.max(0, balanceAmount - amountInGTQ);
+            expensesAmount += amountInGTQ;
+            showToast(`Gasto de ${amount} ${currency === 'USD' ? '$' : 'Q'} registrado`);
+          } else if (currentTxType === 'mover') {
+            if (amountInGTQ > balanceAmount) {
+              alert('El saldo disponible es menor que la cantidad a transferir.');
+              return;
+            }
+            balanceAmount -= amountInGTQ;
+            savingsAmount += amountInGTQ;
+            showToast(`Se movieron ${amount} ${currency === 'USD' ? '$' : 'Q'} hacia los ahorros`);
+          }
+
+          transactions.unshift({
+            id: 'tx-' + Date.now(),
+            type: currentTxType === 'mover' ? 'ahorro' : currentTxType,
+            desc: desc,
+            amount: amount,
+            currency: currency,
+            date: new Date().toISOString().split('T')[0],
+            category: currentTxType === 'ingreso' ? 'Ingreso' : currentTxType === 'gasto' ? 'Gasto' : 'Ahorro'
+          });
+
+          saveStorage();
+          updateMetricsDisplay();
+          renderTransactionsPanel();
+          closeModal('modal-transactions');
+          e.target.reset();
+          moveCont.classList.add('hidden');
+        });
+
+        // Filtros de movimientos
+        document.querySelectorAll('#tx-filters-bar .tx-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#tx-filters-bar .tx-filter-btn').forEach(b => {
+              b.className = 'tx-filter-btn px-2.5 py-1 rounded-full border border-white/10 text-neutral-400 hover:text-white transition font-medium';
+            });
+            btn.className = 'tx-filter-btn px-2.5 py-1 rounded-full bg-cream text-neutral-950 font-bold transition shadow-sm';
+            activeTxFilter = btn.dataset.filter;
+            renderTransactionsPanel();
+          });
+        });
+
+        document.getElementById('btn-quick-move-footer')?.addEventListener('click', () => {
+          setTxMode('mover');
+          openModal('modal-transactions');
+        });
+
+        // 7. Navegación Móvil
+        document.getElementById('mob-tab-home')?.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('mob-tab-calendar')?.addEventListener('click', () => {
+          openModal('modal-calendar');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

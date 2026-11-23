@@ -1,0 +1,8 @@
+# Archives & Backups
+stitch_sitio_web_animado_moderno.zip
+extracted/
+index.backup.html
+
+# OS files
+.DS_Store
+Thumbs.db
