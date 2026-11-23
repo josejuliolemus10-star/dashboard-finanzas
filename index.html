@@ -150,6 +150,23 @@
       opacity: 0.8;
       transform: scale(1.04);
     }
+
+    /* Transaction row exit & enter animations */
+    .tx-item-row {
+      transition: all 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+      max-height: 80px;
+      overflow: hidden;
+    }
+    .tx-item-row.tx-removing {
+      opacity: 0 !important;
+      transform: translateX(35px) scale(0.95) !important;
+      max-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      border-width: 0 !important;
+    }
   </style>
 </head>
 <body class="text-neutral-200 selection:bg-cream selection:text-neutral-900 flex items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 min-h-screen relative font-sans overflow-x-hidden pb-20 md:pb-6">
@@ -873,6 +890,145 @@
     </div>
   </div>
 
+  <!-- 5. MODAL: AJUSTAR LÍMITE MÁXIMO DE GASTO MENSUAL (Animado) -->
+  <div id="modal-max-spend" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
+    <div class="bg-[#13151A] border border-white/15 rounded-3xl p-5 sm:p-6 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl relative modal-content transform scale-95 opacity-0">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-cream text-neutral-950 flex items-center justify-center font-bold text-xs">
+            %
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Límite Máximo de Gasto</h3>
+            <p class="text-[10px] font-mono text-neutral-400">Presupuesto mensual para calcular tu porcentaje de gasto</p>
+          </div>
+        </div>
+        <button class="btn-close-max-spend text-neutral-400 hover:text-white text-lg font-bold p-1" type="button">✕</button>
+      </div>
+
+      <form id="form-max-spend" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-mono text-neutral-300 mb-1.5">
+            Presupuesto límite (<span id="modal-spend-curr-label" class="text-cream">GTQ</span>) *
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-neutral-400 active-currency-symbol">Q</span>
+            <input id="input-max-spend-val" type="number" step="any" min="1" required placeholder="Ej: 10000" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-sm focus:outline-none focus:border-cream focus:ring-1 focus:ring-cream/50 transition"/>
+          </div>
+        </div>
+
+        <!-- Presets rápidos -->
+        <div>
+          <label class="block text-[10px] font-mono text-neutral-400 mb-1.5 uppercase tracking-wider">Atajos rápidos:</label>
+          <div class="grid grid-cols-4 gap-1.5 text-xs font-mono" id="spend-limit-presets">
+            <button type="button" class="preset-spend-btn py-1.5 px-2 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-val="3000">3,000</button>
+            <button type="button" class="preset-spend-btn py-1.5 px-2 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-val="5000">5,000</button>
+            <button type="button" class="preset-spend-btn py-1.5 px-2 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-val="10000">10,000</button>
+            <button type="button" class="preset-spend-btn py-1.5 px-2 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-val="20000">20,000</button>
+          </div>
+        </div>
+
+        <!-- Info Card: Estado actual -->
+        <div class="p-3 rounded-2xl bg-neutral-900/80 border border-white/10 font-mono text-xs space-y-1">
+          <div class="flex items-center justify-between text-neutral-400 text-[11px]">
+            <span>Gastos registrados este mes:</span>
+            <span class="font-bold text-white" id="modal-spend-current-exp">0 Q</span>
+          </div>
+          <div class="flex items-center justify-between text-neutral-400 text-[11px]">
+            <span>Consumo estimado del presupuesto:</span>
+            <span class="font-bold text-cream" id="modal-spend-preview-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+          <button type="button" class="btn-close-max-spend px-4 py-2 rounded-xl border border-white/10 text-neutral-400 hover:text-white text-xs font-mono transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cream text-neutral-950 font-bold text-xs hover:bg-white transition active:scale-95 shadow-sm font-mono">Guardar Límite</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- 6. MODAL: MOVER DE INGRESO A AHORROS (Animado) -->
+  <div id="modal-move-income" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
+    <div class="bg-[#13151A] border border-white/15 rounded-3xl p-5 sm:p-6 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl relative modal-content transform scale-95 opacity-0">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-cream text-neutral-950 flex items-center justify-center font-bold text-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Mover Fondos a Ahorros</h3>
+            <p class="text-[10px] font-mono text-neutral-400">Transfiere de tu ingreso hacia tus ahorros</p>
+          </div>
+        </div>
+        <button class="btn-close-move-income text-neutral-400 hover:text-white text-lg font-bold p-1" type="button">✕</button>
+      </div>
+
+      <form id="form-move-income-action" class="space-y-4">
+        <!-- Tarjeta de contexto del ingreso origen -->
+        <div class="p-3.5 rounded-2xl bg-neutral-900 border border-white/10 font-mono text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-neutral-400 uppercase tracking-wider">Ingreso de Origen:</span>
+            <span class="font-bold text-emerald-400 truncate max-w-[180px]" id="move-inc-origin-name">Sueldo</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-neutral-400 uppercase tracking-wider">Monto de este ingreso:</span>
+            <span class="font-bold text-white" id="move-inc-origin-amount">Q 0</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-white/5">
+            <span class="text-[10px] text-neutral-400 uppercase tracking-wider">Saldo disponible en banco:</span>
+            <span class="font-bold text-neutral-200" id="move-inc-bank-balance">Q 0</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono text-neutral-300 mb-1.5">
+            ¿Cuánto deseas transferir a Ahorros? *
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-neutral-400" id="move-inc-symbol-prefix">Q</span>
+            <input id="input-move-income-val" type="number" step="any" min="0.01" required class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-neutral-900 border border-white/10 text-white font-mono text-sm focus:outline-none focus:border-cream focus:ring-1 focus:ring-cream/50 transition"/>
+          </div>
+        </div>
+
+        <!-- Presets porcentuales -->
+        <div>
+          <label class="block text-[10px] font-mono text-neutral-400 mb-1.5 uppercase tracking-wider">Porcentaje del ingreso a mover:</label>
+          <div class="grid grid-cols-4 gap-2 text-xs font-mono">
+            <button type="button" class="move-pct-btn py-1.5 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-pct="0.25">25%</button>
+            <button type="button" class="move-pct-btn py-1.5 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-pct="0.50">50%</button>
+            <button type="button" class="move-pct-btn py-1.5 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center" data-pct="0.75">75%</button>
+            <button type="button" class="move-pct-btn py-1.5 rounded-lg bg-cream text-neutral-950 font-bold transition text-center shadow-sm" data-pct="1.0">100% (Todo)</button>
+          </div>
+        </div>
+
+        <!-- Previsualización de balance resultante -->
+        <div class="p-3 rounded-2xl bg-neutral-900/60 border border-white/5 font-mono text-[11px] space-y-1">
+          <div class="flex items-center justify-between text-neutral-400">
+            <span>Nuevo saldo en banco:</span>
+            <span class="font-bold text-white" id="move-inc-new-balance">Q 0</span>
+          </div>
+          <div class="flex items-center justify-between text-neutral-400">
+            <span>Nuevos ahorros acumulados:</span>
+            <span class="font-bold text-cream" id="move-inc-new-savings">Q 0</span>
+          </div>
+        </div>
+
+        <!-- Mensaje de error/validación -->
+        <p id="move-inc-error-msg" class="text-[11px] font-mono text-rose-400 hidden"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+          <button type="button" class="btn-close-move-income px-4 py-2 rounded-xl border border-white/10 text-neutral-400 hover:text-white text-xs font-mono transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cream text-neutral-950 font-bold text-xs hover:bg-white transition active:scale-95 shadow-sm font-mono">Transferir a Ahorros</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
   <!-- TOAST FEEDBACK -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-neutral-900 border border-cream text-cream text-xs font-mono shadow-2xl flex items-center gap-2 transform translate-y-8 opacity-0 pointer-events-none transition-all duration-300">
     <span class="w-2 h-2 rounded-full bg-cream"></span>
@@ -1269,7 +1425,7 @@
           }
 
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between text-xs bg-neutral-900/60 hover:bg-neutral-900 px-3 py-1.5 rounded-xl border border-white/5 transition';
+          row.className = 'tx-item-row flex items-center justify-between text-xs bg-neutral-900/60 hover:bg-neutral-900 px-3 py-1.5 rounded-xl border border-white/5 transition';
 
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1290,21 +1446,53 @@
                   Mover a Ahorros
                 </button>
               ` : ''}
-              <button class="btn-del-tx text-neutral-500 hover:text-rose-400 p-0.5 text-xs" data-id="${tx.id}" title="Eliminar">✕</button>
+              <button class="btn-del-tx text-neutral-500 hover:text-rose-400 p-0.5 text-xs transition active:scale-90" data-id="${tx.id}" title="Eliminar movimiento">✕</button>
             </div>
           `;
 
-          row.querySelector('.btn-del-tx').addEventListener('click', () => {
-            transactions = transactions.filter(x => x.id !== tx.id);
-            saveStorage();
-            renderTransactionsPanel();
-            showToast('Movimiento eliminado');
+          row.querySelector('.btn-del-tx').addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            // 1. Animación visual de desaparición
+            row.classList.add('tx-removing');
+
+            // 2. Reversión matemática de saldos según el tipo de movimiento
+            const amtGTQ = toGTQ(tx.amount, tx.currency);
+
+            if (tx.type === 'gasto') {
+              // Si se equivocó en un gasto: se resta de los gastos y se devuelve al saldo disponible
+              expensesAmount = Math.max(0, expensesAmount - amtGTQ);
+              balanceAmount += amtGTQ;
+            } else if (tx.type === 'ingreso') {
+              // Si se elimina un ingreso: se descuenta del saldo
+              balanceAmount = Math.max(0, balanceAmount - amtGTQ);
+            } else if (tx.type === 'ahorro') {
+              // Si se elimina un movimiento a ahorros: se descuenta de ahorros y regresa al saldo
+              savingsAmount = Math.max(0, savingsAmount - amtGTQ);
+              balanceAmount += amtGTQ;
+            }
+
+            // 3. Quitar del array y actualizar la interfaz al concluir la animación
+            setTimeout(() => {
+              transactions = transactions.filter(x => x.id !== tx.id);
+              saveStorage();
+              updateMetricsDisplay();
+              renderTransactionsPanel();
+
+              if (tx.type === 'gasto') {
+                showToast(`Gasto eliminado y saldo restablecido`);
+              } else if (tx.type === 'ingreso') {
+                showToast(`Ingreso eliminado y descontado del saldo`);
+              } else {
+                showToast(`Ahorro revertido y devuelto a saldo disponible`);
+              }
+            }, 320);
           });
 
           const btnMove = row.querySelector('.btn-move-income');
           if (btnMove) {
             btnMove.addEventListener('click', () => {
-              moveIncomeToSavings(tx.id);
+              openMoveIncomeModal(tx.id);
             });
           }
 
@@ -1312,38 +1500,98 @@
         });
       }
 
-      function moveIncomeToSavings(txId) {
+      // =========================================================================
+      // LÓGICA DE MODALES ANIMADOS: LÍMITE MENSUAL Y MOVER A AHORROS
+      // =========================================================================
+      let selectedIncomeTx = null;
+
+      function openMoveIncomeModal(txId) {
         const tx = transactions.find(t => t.id === txId);
         if (!tx) return;
-        const sym = tx.currency === 'USD' ? '$' : 'Q';
-        const custom = prompt(`Mover de ingreso "${tx.desc}" a Ahorros:\nDisponible: ${sym} ${formatNum(tx.amount)}\n\n¿Cuánto deseas transferir a Ahorros?`, tx.amount);
-        if (custom === null) return;
-        const val = parseFloat(custom);
-        if (isNaN(val) || val <= 0 || val > tx.amount) {
-          alert('Monto inválido.');
-          return;
-        }
-        const valGTQ = toGTQ(val, tx.currency);
-        if (valGTQ > balanceAmount) {
-          alert('Saldo disponible insuficiente.');
-          return;
-        }
-        balanceAmount -= valGTQ;
-        savingsAmount += valGTQ;
-        
-        transactions.unshift({
-          id: 'tx-' + Date.now(),
-          type: 'ahorro',
-          desc: `Transferido a Ahorros (de ${tx.desc})`,
-          amount: val,
-          currency: tx.currency,
-          date: new Date().toISOString().split('T')[0],
-          category: 'Ahorro'
-        });
+        selectedIncomeTx = tx;
 
-        saveStorage();
-        updateMetricsDisplay();
-        showToast(`Se transfirieron ${val} ${sym} a tus Ahorros`);
+        const sym = tx.currency === 'USD' ? '$' : 'Q';
+        const activeSym = activeCurrency === 'GTQ' ? 'Q' : '$';
+        const balInActive = activeCurrency === 'GTQ' ? balanceAmount : balanceAmount / EXCHANGE_RATE;
+
+        document.getElementById('move-inc-origin-name').textContent = tx.desc;
+        document.getElementById('move-inc-origin-amount').textContent = `${sym} ${formatNum(tx.amount)}`;
+        document.getElementById('move-inc-bank-balance').textContent = `${activeSym} ${formatNum(balInActive)}`;
+        document.getElementById('move-inc-symbol-prefix').textContent = sym;
+
+        const inputVal = document.getElementById('input-move-income-val');
+        if (inputVal) {
+          inputVal.value = tx.amount;
+          inputVal.max = tx.amount;
+        }
+
+        const errorMsg = document.getElementById('move-inc-error-msg');
+        if (errorMsg) {
+          errorMsg.classList.add('hidden');
+          errorMsg.textContent = '';
+        }
+
+        updateMoveIncomePreview();
+        openModal('modal-move-income');
+      }
+
+      function updateMoveIncomePreview() {
+        if (!selectedIncomeTx) return;
+        const inputVal = document.getElementById('input-move-income-val');
+        const toMove = parseFloat(inputVal?.value) || 0;
+        const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+
+        const toMoveGTQ = toGTQ(toMove, selectedIncomeTx.currency);
+        const newBalGTQ = Math.max(0, balanceAmount - toMoveGTQ);
+        const newSavGTQ = savingsAmount + toMoveGTQ;
+
+        const newBal = activeCurrency === 'GTQ' ? newBalGTQ : newBalGTQ / EXCHANGE_RATE;
+        const newSav = activeCurrency === 'GTQ' ? newSavGTQ : newSavGTQ / EXCHANGE_RATE;
+
+        const balEl = document.getElementById('move-inc-new-balance');
+        const savEl = document.getElementById('move-inc-new-savings');
+        if (balEl) balEl.textContent = `${sym} ${formatNum(newBal)}`;
+        if (savEl) savEl.textContent = `${sym} ${formatNum(newSav)}`;
+
+        const errorMsg = document.getElementById('move-inc-error-msg');
+        if (errorMsg) {
+          if (toMoveGTQ > balanceAmount) {
+            errorMsg.textContent = `Atención: El saldo total disponible (${sym} ${formatNum(activeCurrency === 'GTQ' ? balanceAmount : balanceAmount / EXCHANGE_RATE)}) es menor a lo que deseas transferir.`;
+            errorMsg.classList.remove('hidden');
+          } else {
+            errorMsg.classList.add('hidden');
+          }
+        }
+      }
+
+      function openMaxSpendModal() {
+        const currentLimit = activeCurrency === 'GTQ' ? maxMonthlySpend : maxMonthlySpend / EXCHANGE_RATE;
+        const currentExp = activeCurrency === 'GTQ' ? expensesAmount : expensesAmount / EXCHANGE_RATE;
+        const sym = activeCurrency === 'GTQ' ? 'Q' : '$';
+
+        const currLabel = document.getElementById('modal-spend-curr-label');
+        if (currLabel) currLabel.textContent = activeCurrency;
+        const expLabel = document.getElementById('modal-spend-current-exp');
+        if (expLabel) expLabel.textContent = `${sym} ${formatNum(currentExp)}`;
+
+        const input = document.getElementById('input-max-spend-val');
+        if (input) input.value = Math.round(currentLimit);
+
+        updateMaxSpendPreview();
+        openModal('modal-max-spend');
+      }
+
+      function updateMaxSpendPreview() {
+        const input = document.getElementById('input-max-spend-val');
+        if (!input) return;
+        const inputVal = parseFloat(input.value) || 0;
+        const currentExp = activeCurrency === 'GTQ' ? expensesAmount : expensesAmount / EXCHANGE_RATE;
+        let pct = 0;
+        if (inputVal > 0) {
+          pct = Math.round((currentExp / inputVal) * 100);
+        }
+        const pctEl = document.getElementById('modal-spend-preview-pct');
+        if (pctEl) pctEl.textContent = `${pct}%`;
       }
 
       // =========================================================================
@@ -1559,22 +1807,107 @@
           showToast('Moneda cambiada a Dólares ($)');
         });
 
-        // 2. Ajuste del Límite de Gasto Mensual
-        const promptEditMaxSpend = () => {
-          const currentLimit = activeCurrency === 'GTQ' ? maxMonthlySpend : maxMonthlySpend / EXCHANGE_RATE;
-          const val = prompt(`Introduce tu límite máximo de gasto para este mes (${activeCurrency}):`, currentLimit);
-          if (val !== null) {
-            const parsed = parseFloat(val);
-            if (!isNaN(parsed) && parsed > 0) {
-              maxMonthlySpend = activeCurrency === 'USD' ? parsed * EXCHANGE_RATE : parsed;
-              saveStorage();
-              updateMetricsDisplay();
-              showToast('Límite de gasto mensual actualizado');
+        // 2. Ajuste del Límite de Gasto Mensual (Modal Animado)
+        document.getElementById('btn-edit-max-spend')?.addEventListener('click', openMaxSpendModal);
+        document.getElementById('circle-spend-trigger')?.addEventListener('click', openMaxSpendModal);
+        document.querySelectorAll('.btn-close-max-spend').forEach(btn => {
+          btn.addEventListener('click', () => closeModal('modal-max-spend'));
+        });
+
+        // Presets rápidos para límite de gasto
+        document.querySelectorAll('.preset-spend-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rawVal = parseFloat(btn.dataset.val);
+            const val = activeCurrency === 'USD' ? Math.round(rawVal / EXCHANGE_RATE) : rawVal;
+            const input = document.getElementById('input-max-spend-val');
+            if (input) {
+              input.value = val;
+              updateMaxSpendPreview();
             }
+          });
+        });
+
+        document.getElementById('input-max-spend-val')?.addEventListener('input', updateMaxSpendPreview);
+
+        document.getElementById('form-max-spend')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = parseFloat(document.getElementById('input-max-spend-val').value);
+          if (!isNaN(val) && val > 0) {
+            maxMonthlySpend = activeCurrency === 'USD' ? val * EXCHANGE_RATE : val;
+            saveStorage();
+            updateMetricsDisplay();
+            closeModal('modal-max-spend');
+            showToast('Límite de gasto mensual actualizado');
           }
-        };
-        document.getElementById('btn-edit-max-spend')?.addEventListener('click', promptEditMaxSpend);
-        document.getElementById('circle-spend-trigger')?.addEventListener('click', promptEditMaxSpend);
+        });
+
+        // Modal: Mover Ingreso a Ahorros (Animado)
+        document.querySelectorAll('.btn-close-move-income').forEach(btn => {
+          btn.addEventListener('click', () => closeModal('modal-move-income'));
+        });
+
+        document.querySelectorAll('.move-pct-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!selectedIncomeTx) return;
+            const pct = parseFloat(btn.dataset.pct);
+            const amt = Math.round(selectedIncomeTx.amount * pct);
+            const input = document.getElementById('input-move-income-val');
+            if (input) input.value = amt;
+            
+            document.querySelectorAll('.move-pct-btn').forEach(b => {
+              b.className = 'move-pct-btn py-1.5 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:bg-cream hover:text-neutral-950 transition text-center';
+            });
+            btn.className = 'move-pct-btn py-1.5 rounded-lg bg-cream text-neutral-950 font-bold transition text-center shadow-sm';
+            
+            updateMoveIncomePreview();
+          });
+        });
+
+        document.getElementById('input-move-income-val')?.addEventListener('input', updateMoveIncomePreview);
+
+        document.getElementById('form-move-income-action')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!selectedIncomeTx) return;
+          const val = parseFloat(document.getElementById('input-move-income-val').value);
+          const errorMsg = document.getElementById('move-inc-error-msg');
+
+          if (isNaN(val) || val <= 0) {
+            if (errorMsg) {
+              errorMsg.textContent = 'Por favor introduce un monto válido mayor a 0.';
+              errorMsg.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const valGTQ = toGTQ(val, selectedIncomeTx.currency);
+          if (valGTQ > balanceAmount) {
+            if (errorMsg) {
+              errorMsg.textContent = 'Saldo disponible insuficiente en el banco.';
+              errorMsg.classList.remove('hidden');
+            }
+            return;
+          }
+
+          balanceAmount -= valGTQ;
+          savingsAmount += valGTQ;
+
+          const sym = selectedIncomeTx.currency === 'USD' ? '$' : 'Q';
+          transactions.unshift({
+            id: 'tx-' + Date.now(),
+            type: 'ahorro',
+            desc: `Transferido a Ahorros (de ${selectedIncomeTx.desc})`,
+            amount: val,
+            currency: selectedIncomeTx.currency,
+            date: new Date().toISOString().split('T')[0],
+            category: 'Ahorro'
+          });
+
+          saveStorage();
+          updateMetricsDisplay();
+          renderTransactionsPanel();
+          closeModal('modal-move-income');
+          showToast(`Se transfirieron ${formatNum(val)} ${sym} a tus Ahorros`);
+        });
 
         // 3. Calendario Ancho & Recordatorios
         document.getElementById('calendar-mini-panel')?.addEventListener('click', () => {
@@ -1810,7 +2143,7 @@
             showToast(`Gasto de ${amount} ${currency === 'USD' ? '$' : 'Q'} registrado`);
           } else if (currentTxType === 'mover') {
             if (amountInGTQ > balanceAmount) {
-              alert('El saldo disponible es menor que la cantidad a transferir.');
+              showToast('Saldo disponible insuficiente para transferir');
               return;
             }
             balanceAmount -= amountInGTQ;
