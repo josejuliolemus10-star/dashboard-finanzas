@@ -1,0 +1,7 @@
+Guarda aquí tus fotos para el Calendario de Adviento ♥
+
+Por ejemplo:
+- dia1.jpg  -> Foto que aparece en el Día 1
+
+Formatos recomendados: .jpg, .jpeg, .png o .webp
+Cuando pongas "dia1.jpg" en esta carpeta y recargues la página, aparecerá automáticamente en el marco Polaroid del Día 1.

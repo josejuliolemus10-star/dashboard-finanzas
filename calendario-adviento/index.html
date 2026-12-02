@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento · 1 al 31 de Diciembre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nieve decorativa sutil en el fondo carmesí -->
+  <div class="snow-layer" aria-hidden="true"></div>
+
+  <div class="page-frame">
+    <main class="advent-sheet" aria-label="Calendario de Adviento">
+      <!-- Barra superior limpia -->
+      <header class="top-bar">
+        <a href="#calendario" class="brand-mark" id="brand-mark">Nuestro Adviento</a>
+
+        <nav class="top-nav" aria-label="Acción principal">
+          <button type="button" class="cta-pill" id="open-today-btn">
+            Abrir Día de Hoy
+          </button>
+        </nav>
+      </header>
+
+      <!-- Cuerpo principal: Columna izquierda (Título + Santa 3D) / Columna derecha (Bento 1-31) -->
+      <div class="hero-split">
+        <section class="intro-column">
+          <div class="intro-copy">
+            <p class="recipient-chip" id="recipient-chip">Para Mi Pelona · Diciembre 2026</p>
+            <h1 class="main-title" id="main-title">
+              <span>Calendario</span>
+              <span>de Adviento</span>
+              <span>Para Ti</span>
+            </h1>
+            <p class="subtitle" id="subtitle">
+              31 días de razones para sonreír juntos en diciembre
+            </p>
+
+            <div class="progress-card" aria-live="polite">
+              <div class="progress-row">
+                <span class="progress-label" id="progress-label">0 de 31 días abiertos</span>
+                <span class="progress-percent" id="progress-percent">0%</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ilustración Santa 3D mejorada (toca 3 veces para secreto) -->
+          <div class="santa-stage">
+            <button
+              type="button"
+              class="santa-easter-btn"
+              id="santa-easter-btn"
+              aria-label="Santa navideño"
+            >
+              <svg class="santa-svg" viewBox="0 0 340 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="suit3d" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#F75F5F" />
+                    <stop offset="52%" stop-color="#CF2229" />
+                    <stop offset="100%" stop-color="#840E15" />
+                  </radialGradient>
+                  <radialGradient id="hat3d" cx="35%" cy="25%" r="75%">
+                    <stop offset="0%" stop-color="#F55858" />
+                    <stop offset="65%" stop-color="#C81E25" />
+                    <stop offset="100%" stop-color="#870F16" />
+                  </radialGradient>
+                  <radialGradient id="skin3d" cx="42%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#FFE6D3" />
+                    <stop offset="68%" stop-color="#F5BD98" />
+                    <stop offset="100%" stop-color="#DF9A73" />
+                  </radialGradient>
+                  <radialGradient id="beard3d" cx="45%" cy="24%" r="78%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="68%" stop-color="#F5F0E8" />
+                    <stop offset="100%" stop-color="#DFD5C6" />
+                  </radialGradient>
+                  <radialGradient id="fur3d" cx="45%" cy="30%" r="75%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="75%" stop-color="#EFE9DF" />
+                    <stop offset="100%" stop-color="#D7CEC0" />
+                  </radialGradient>
+                  <radialGradient id="sack3d" cx="32%" cy="28%" r="74%">
+                    <stop offset="0%" stop-color="#BA8B64" />
+                    <stop offset="58%" stop-color="#835737" />
+                    <stop offset="100%" stop-color="#4A2D18" />
+                  </radialGradient>
+                  <linearGradient id="pineCone" x1="15%" y1="10%" x2="90%" y2="90%">
+                    <stop offset="0%" stop-color="#6AA85A" />
+                    <stop offset="52%" stop-color="#357039" />
+                    <stop offset="100%" stop-color="#193F23" />
+                  </linearGradient>
+                  <linearGradient id="goldBuckle" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFE184" />
+                    <stop offset="55%" stop-color="#E7AC36" />
+                    <stop offset="100%" stop-color="#B07716" />
+                  </linearGradient>
+                  <filter id="clayShadow" x="-16%" y="-14%" width="132%" height="136%">
+                    <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#471710" flood-opacity="0.18" />
+                  </filter>
+                  <filter id="miniShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#3A110C" flood-opacity="0.16" />
+                  </filter>
+                </defs>
+
+                <!-- Sombra suave en el suelo -->
+                <ellipse cx="174" cy="306" rx="126" ry="13" fill="#DFD2BE" opacity="0.72" />
+
+                <!-- Saco de regalos sobre el hombro derecho -->
+                <g filter="url(#clayShadow)">
+                  <path d="M214 114 C260 105 304 134 304 188 C304 238 262 266 212 258 C184 254 184 146 214 114 Z" fill="url(#sack3d)" />
+                  <!-- Brillo del saco -->
+                  <ellipse cx="242" cy="148" rx="18" ry="26" transform="rotate(-18 242 148)" fill="#FFFFFF" opacity="0.1" />
+                  <!-- Boca arrugada del saco -->
+                  <path d="M206 112 C210 92 238 92 234 114 C230 128 202 128 206 112 Z" fill="#9A6D49" />
+                  <path d="M202 120 Q220 129 238 118" stroke="#E0BC96" stroke-width="5" stroke-linecap="round" />
+                </g>
+
+                <!-- Cuerpo principal de Santa -->
+                <g filter="url(#clayShadow)">
+                  <!-- Piernas -->
+                  <rect x="142" y="254" width="26" height="36" rx="12" fill="url(#suit3d)" />
+                  <rect x="188" y="254" width="26" height="36" rx="12" fill="url(#suit3d)" />
+                  <!-- Puños blancos del pantalón -->
+                  <rect x="138" y="274" width="34" height="12" rx="6" fill="url(#fur3d)" />
+                  <rect x="184" y="274" width="34" height="12" rx="6" fill="url(#fur3d)" />
+                  <!-- Botas / tenis blancos estilo 3D -->
+                  <rect x="132" y="282" width="40" height="19" rx="9.5" fill="#FFFFFF" />
+                  <rect x="182" y="282" width="40" height="19" rx="9.5" fill="#FFFFFF" />
+                  <rect x="132" y="294" width="40" height="7" rx="3.5" fill="#DFD7CA" />
+                  <rect x="182" y="294" width="40" height="7" rx="3.5" fill="#DFD7CA" />
+
+                  <!-- Torso regordete -->
+                  <rect x="122" y="144" width="112" height="124" rx="52" fill="url(#suit3d)" />
+                  <!-- Ribete blanco central del abrigo -->
+                  <rect x="171" y="164" width="14" height="98" rx="7" fill="url(#fur3d)" opacity="0.92" />
+                  <!-- Ribete inferior del abrigo -->
+                  <rect x="122" y="246" width="112" height="18" rx="9" fill="url(#fur3d)" />
+
+                  <!-- Cinturón y hebilla dorada -->
+                  <path d="M122 204 Q178 214 234 204 L234 222 Q178 232 122 222 Z" fill="#2A1D1B" />
+                  <rect x="163" y="200" width="30" height="28" rx="7" fill="url(#goldBuckle)" />
+                  <rect x="170" y="207" width="16" height="14" rx="3" fill="#2A1D1B" />
+
+                  <!-- Brazo derecho agarrando el saco -->
+                  <path d="M218 152 C240 156 250 174 242 192 C234 204 214 196 208 182" fill="url(#suit3d)" />
+                  <circle cx="222" cy="144" r="12" fill="url(#skin3d)" />
+
+                  <!-- Cabeza -->
+                  <circle cx="178" cy="108" r="38" fill="url(#skin3d)" />
+                  <!-- Cejas esponjosas -->
+                  <rect x="150" y="84" width="18" height="6" rx="3" fill="#FFFFFF" />
+                  <rect x="188" y="84" width="18" height="6" rx="3" fill="#FFFFFF" />
+                  <!-- Mejillas sonrojadas -->
+                  <ellipse cx="151" cy="112" rx="7" ry="4.5" fill="#F08A7B" opacity="0.5" />
+                  <ellipse cx="205" cy="112" rx="7" ry="4.5" fill="#F08A7B" opacity="0.5" />
+
+                  <!-- Barba esponjosa esculpida -->
+                  <g filter="url(#miniShadow)">
+                    <path d="M140 112 C134 162 152 194 178 194 C204 194 222 162 216 112 C202 125 154 125 140 112 Z" fill="url(#beard3d)" />
+                    <circle cx="156" cy="166" r="16" fill="url(#beard3d)" />
+                    <circle cx="200" cy="166" r="16" fill="url(#beard3d)" />
+                    <circle cx="178" cy="176" r="18" fill="url(#beard3d)" />
+                  </g>
+
+                  <!-- Bigote suave -->
+                  <path d="M178 115 C163 110 147 118 149 129 C152 136 168 134 178 124 C188 134 204 136 207 129 C209 118 193 110 178 115 Z" fill="#FFFFFF" />
+                  <!-- Nariz redondita -->
+                  <circle cx="178" cy="111" r="8" fill="#F2917D" />
+                  <circle cx="175" cy="108" r="2.2" fill="#FFD3C8" />
+
+                  <!-- Lentes redondos icónicos -->
+                  <circle cx="162" cy="99" r="10.5" stroke="#241D1B" stroke-width="3" fill="rgba(255,255,255,0.28)" />
+                  <circle cx="194" cy="99" r="10.5" stroke="#241D1B" stroke-width="3" fill="rgba(255,255,255,0.28)" />
+                  <line x1="172.5" y1="99" x2="183.5" y2="99" stroke="#241D1B" stroke-width="2.6" />
+                  <circle cx="162" cy="99" r="2.6" fill="#241D1B" />
+                  <circle cx="194" cy="99" r="2.6" fill="#241D1B" />
+                  <circle cx="163" cy="98" r="0.9" fill="#FFFFFF" />
+                  <circle cx="195" cy="98" r="0.9" fill="#FFFFFF" />
+
+                  <!-- Gorro de Santa acolchado -->
+                  <path d="M139 84 C144 40 192 32 214 62 C226 78 232 96 225 107 C216 94 156 90 139 84 Z" fill="url(#hat3d)" />
+                  <rect x="135" y="75" width="84" height="18" rx="9" fill="url(#fur3d)" />
+                  <circle cx="228" cy="106" r="11" fill="url(#fur3d)" />
+                </g>
+
+                <!-- Pino estilizado 3D que abraza Santa -->
+                <g filter="url(#clayShadow)">
+                  <rect x="74" y="264" width="20" height="36" rx="5" fill="#6F442B" />
+                  <path d="M84 184 L138 268 Q84 282 30 268 Z" fill="url(#pineCone)" />
+                  <path d="M84 140 L129 218 Q84 232 39 218 Z" fill="url(#pineCone)" />
+                  <path d="M84 98 L120 172 Q84 184 48 172 Z" fill="url(#pineCone)" />
+                  <path d="M84 62 L111 124 Q84 134 57 124 Z" fill="url(#pineCone)" />
+                  <!-- Brillo lateral del pino -->
+                  <path d="M84 62 L66 124 L84 128 Z" fill="#FFFFFF" opacity="0.08" />
+                  <path d="M84 98 L58 172 L84 177 Z" fill="#FFFFFF" opacity="0.07" />
+                  <!-- Brazo y mano izquierda abrazando el pino -->
+                  <path d="M128 168 C114 176 112 192 122 200" stroke="url(#suit3d)" stroke-width="18" stroke-linecap="round" />
+                  <circle cx="118" cy="200" r="11" fill="url(#skin3d)" />
+                  <!-- Estrellita dorada en la punta -->
+                  <path d="M84 42 L87.8 50.6 L97 51.6 L90 57.8 L92 67 L84 62.2 L76 67 L78 57.8 L71 51.6 L80.2 50.6 Z" fill="url(#goldBuckle)" />
+                </g>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Columna derecha: Grilla Bento del Calendario 1 al 31 -->
+        <section class="calendar-column" id="calendario" aria-label="Días del 1 al 31 de diciembre">
+          <div class="bento-grid" id="bento-grid"></div>
+        </section>
+      </div>
+
+      <!-- Pie limpio -->
+      <footer class="sheet-footer">
+        <p id="footer-note">Hecho con todo mi amor para diciembre</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Toast de aviso -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Modal del Día -->
+  <dialog id="day-modal" class="modal-dialog" closedby="any" aria-labelledby="modal-title">
+    <article class="modal-card">
+      <header class="modal-head">
+        <div class="modal-meta">
+          <span class="modal-day-pill" id="modal-day-pill">Día 1</span>
+          <span class="modal-category-pill" id="modal-category-pill">Carta</span>
+        </div>
+        <button type="button" class="close-btn" id="close-day-modal" aria-label="Cerrar ventana">
+          X
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="modal-art" id="modal-art" aria-hidden="true"></div>
+        <h1 class="modal-title" id="modal-title">Título del día</h1>
+        <p class="modal-message" id="modal-message"></p>
+
+        <!-- Marco Polaroid para fotos del día -->
+        <figure class="polaroid-frame" id="modal-photo-wrap" hidden>
+          <div class="polaroid-img-box">
+            <img id="modal-photo-img" src="" alt="" loading="lazy" />
+            <div class="polaroid-placeholder" id="modal-photo-placeholder" hidden>
+              <p id="modal-photo-hint">Guarda tu foto en <code>fotos/dia1.jpg</code></p>
+            </div>
+          </div>
+          <figcaption class="polaroid-caption" id="modal-photo-caption"></figcaption>
+        </figure>
+
+        <!-- Bloque de playlist / canciones -->
+        <section class="playlist-box" id="modal-playlist-wrap" hidden aria-label="Canciones dedicadas">
+          <div class="playlist-head">
+            <span class="playlist-badge" id="playlist-platform">YouTube Music</span>
+            <a
+              id="playlist-main-link"
+              class="playlist-open-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              Abrir playlist completa
+            </a>
+          </div>
+          <ul class="track-list" id="modal-track-list"></ul>
+        </section>
+
+        <!-- Galería de 3 fotos (Día 16) -->
+        <section class="gallery-grid" id="modal-gallery-wrap" hidden aria-label="Galería de recuerdos"></section>
+
+        <!-- Reproductor de Audio (Día 7) -->
+        <section class="audio-box" id="modal-audio-wrap" hidden aria-label="Nota de voz">
+          <span class="audio-label" id="modal-audio-label">Nota de voz</span>
+          <audio id="modal-audio-player" controls preload="metadata"></audio>
+        </section>
+
+        <!-- Caja interactiva de razones (Día 3) -->
+        <section class="reasons-box" id="modal-reasons-wrap" hidden aria-label="Cosas que amo de ti">
+          <div class="reasons-top">
+            <span class="reasons-count" id="reasons-count">Razón 1 de 10</span>
+          </div>
+          <p class="reasons-text" id="reasons-text"></p>
+          <button type="button" class="reasons-btn" id="reasons-next-btn">
+            Ver otra razón
+          </button>
+        </section>
+
+        <!-- Mini Trivia interactiva (Día 9) -->
+        <section class="quiz-box" id="modal-quiz-wrap" hidden aria-label="Mini trivia"></section>
+
+        <!-- Ubicación en Google Maps (Día 10) -->
+        <section class="map-box" id="modal-map-wrap" hidden aria-label="Ubicación especial">
+          <div class="map-info">
+            <span class="map-tag">Lugar especial</span>
+            <strong class="map-place" id="modal-map-place"></strong>
+          </div>
+          <a id="modal-map-link" class="playlist-open-btn" href="#" target="_blank" rel="noopener noreferrer">
+            Abrir en Google Maps
+          </a>
+        </section>
+
+        <!-- Rasca y Gana interactivo (Día 13) -->
+        <section class="scratch-box" id="modal-scratch-wrap" hidden aria-label="Rasca y gana">
+          <div class="scratch-stage">
+            <p class="scratch-secret" id="scratch-secret-text"></p>
+            <canvas id="scratch-canvas" class="scratch-canvas" width="420" height="110"></canvas>
+          </div>
+          <button type="button" class="text-btn scratch-reveal-btn" id="scratch-reveal-btn">
+            ¿No puedes rascar? Toca aquí para revelar
+          </button>
+        </section>
+
+        <!-- Escena animada Día 22 (sin emojis) -->
+        <section class="scene-box" id="modal-scene-wrap" hidden aria-label="Recuerdo animado">
+          <div class="frutal-scene">
+            <div class="frutal-chairs">
+              <div class="char-pair">
+                <div class="char-avatar char-boy" title="Día de pierna">
+                  <svg viewBox="0 0 64 64" class="char-svg" aria-hidden="true">
+                    <circle cx="32" cy="24" r="14" fill="#F5BD98" />
+                    <path d="M18 22 C18 10 46 10 46 22 C41 16 23 16 18 22 Z" fill="#231D1B" />
+                    <circle cx="27" cy="24" r="3.8" stroke="#1F1A17" stroke-width="1.6" fill="none" />
+                    <circle cx="37" cy="24" r="3.8" stroke="#1F1A17" stroke-width="1.6" fill="none" />
+                    <line x1="30.8" y1="24" x2="33.2" y2="24" stroke="#1F1A17" stroke-width="1.4" />
+                    <path d="M27 32 Q32 35 37 32" stroke="#7E1820" stroke-width="2" fill="none" stroke-linecap="round" />
+                    <rect x="20" y="38" width="24" height="18" rx="8" fill="#193D2D" />
+                  </svg>
+                  <span class="char-ouch">AUCH</span>
+                </div>
+                <div class="char-avatar char-girl" title="Peloncita">
+                  <svg viewBox="0 0 64 64" class="char-svg" aria-hidden="true">
+                    <circle cx="32" cy="24" r="14" fill="#F5BD98" />
+                    <path d="M16 26 C16 10 48 10 48 26 L48 40 C44 36 42 22 32 22 C22 22 20 36 16 40 Z" fill="#231D1B" />
+                    <circle cx="27" cy="24" r="1.8" fill="#1F1A17" />
+                    <circle cx="37" cy="24" r="1.8" fill="#1F1A17" />
+                    <path d="M27 31 Q32 35 37 31" stroke="#7E1820" stroke-width="2" fill="none" stroke-linecap="round" />
+                    <rect x="20" y="38" width="24" height="18" rx="8" fill="#7E1820" />
+                  </svg>
+                  <span class="char-tap">TAP</span>
+                </div>
+              </div>
+              <div class="laugh-bubbles" aria-hidden="true">
+                <span>jajaja</span><span>jajaja</span>
+              </div>
+            </div>
+            <p class="scene-caption">La vez que cierta peloncita me pegó después del día de pierna</p>
+          </div>
+        </section>
+
+        <div class="modal-extra" id="modal-extra">
+          <span class="modal-extra-label" id="modal-extra-label">Nota</span>
+          <p class="modal-extra-text" id="modal-extra-text"></p>
+        </div>
+
+        <!-- Caja de cupón (si aplica) -->
+        <div class="coupon-box" id="coupon-box" hidden>
+          <div class="coupon-info">
+            <span class="coupon-tag">Cupón de Amor</span>
+            <strong class="coupon-title" id="coupon-title"></strong>
+          </div>
+          <button type="button" class="coupon-btn" id="redeem-coupon-btn">
+            Canjear cupón
+          </button>
+        </div>
+
+        <!-- Nota personal que ella puede responder y enviar en tiempo real -->
+        <div class="reply-box">
+          <label for="girlfriend-note" class="reply-label">Escribe tu respuesta o notita para este día:</label>
+          <div class="reply-row">
+            <input
+              type="text"
+              id="girlfriend-note"
+              class="reply-input"
+              placeholder="Escribe qué te pareció..."
+              maxlength="240"
+            />
+            <button type="button" class="reply-save-btn" id="save-note-btn">Guardar</button>
+          </div>
+          <p class="reply-sync-hint" id="reply-sync-hint" hidden></p>
+        </div>
+      </div>
+
+      <footer class="modal-foot">
+        <button type="button" class="secondary-btn" id="modal-prev-btn">Día anterior</button>
+        <button type="button" class="primary-btn" id="modal-close-foot">Listo</button>
+      </footer>
+    </article>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
