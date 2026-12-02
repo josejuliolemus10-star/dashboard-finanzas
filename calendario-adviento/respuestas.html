@@ -495,21 +495,21 @@
       }
 
       async function fetchCloudState() {
-        if (!sync.cloudUrl) return;
+        if (!sync.readUrl) return;
         try {
-          const res = await fetch(sync.cloudUrl, { cache: "no-store" });
+          const res = await fetch(`${sync.readUrl}?t=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) return;
-          const json = await res.json();
-          if (json && json.data) {
-            latestData = {
-              opened: Array.isArray(json.data.opened) ? json.data.opened : [],
-              redeemed: Array.isArray(json.data.redeemed) ? json.data.redeemed : [],
-              notes: json.data.notes || {},
-              noteTimes: json.data.noteTimes || {},
-              updatedAt: json.data.updatedAt || "",
-            };
-            renderAll();
-          }
+          const text = await res.text();
+          if (!text || !text.trim().startsWith("{")) return;
+          const data = JSON.parse(text);
+          latestData = {
+            opened: Array.isArray(data.opened) ? data.opened : [],
+            redeemed: Array.isArray(data.redeemed) ? data.redeemed : [],
+            notes: data.notes || {},
+            noteTimes: data.noteTimes || {},
+            updatedAt: data.updatedAt || "",
+          };
+          renderAll();
         } catch {
           // Mantener último estado visible
         }

@@ -60,14 +60,16 @@
       }).catch(() => {});
     }
 
-    // 2) Persistencia duradera en objeto JSON remoto
-    if (sync.cloudUrl) {
+    // 2) Persistencia duradera en textdb.online
+    if (sync.readUrl && sync.writeUrl) {
       try {
-        const res = await fetch(sync.cloudUrl);
+        const res = await fetch(`${sync.readUrl}?t=${Date.now()}`, { cache: "no-store" });
         let remote = {};
         if (res.ok) {
-          const json = await res.json();
-          remote = (json && json.data) || {};
+          const text = await res.text();
+          if (text && text.trim().startsWith("{")) {
+            remote = JSON.parse(text);
+          }
         }
 
         const mergedOpened = Array.from(
@@ -85,24 +87,22 @@
           ...state.noteTimes,
         };
 
-        // Si borró la nota localmente en este día, reflejarlo también en remoto
         if (eventType === "note" && !state.notes[key]) {
           delete mergedNotes[key];
         }
 
-        await fetch(sync.cloudUrl, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: "adviento-pelona-2026",
-            data: {
-              opened: mergedOpened,
-              redeemed: mergedRedeemed,
-              notes: mergedNotes,
-              noteTimes: mergedTimes,
-              updatedAt: nowIso,
-            },
-          }),
+        const payload = JSON.stringify({
+          opened: mergedOpened,
+          redeemed: mergedRedeemed,
+          notes: mergedNotes,
+          noteTimes: mergedTimes,
+          updatedAt: nowIso,
+        });
+
+        await fetch(sync.writeUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `value=${encodeURIComponent(payload)}`,
         });
       } catch {
         // Silencioso si está sin conexión; queda guardado localmente
@@ -112,12 +112,13 @@
 
   async function hydrateFromCloud() {
     const sync = window.ADVENT_SYNC;
-    if (!sync || !sync.cloudUrl) return;
+    if (!sync || !sync.readUrl) return;
     try {
-      const res = await fetch(sync.cloudUrl);
+      const res = await fetch(`${sync.readUrl}?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
-      const json = await res.json();
-      const remote = (json && json.data) || {};
+      const text = await res.text();
+      if (!text || !text.trim().startsWith("{")) return;
+      const remote = JSON.parse(text);
 
       let changed = false;
       if (Array.isArray(remote.opened)) {
@@ -447,20 +448,20 @@
 
       const badge = document.createElement("span");
       badge.className = "tile-status";
-      if (opened) {
+      if (opened && !isBonus) {
         badge.classList.add("tile-status--opened");
         badge.textContent = "OK";
         badge.title = "Ya abierto";
       } else if (isToday) {
         badge.classList.add("tile-status--today");
         badge.textContent = "HOY";
-      } else if (!unlocked) {
+      } else if (!unlocked && !isBonus) {
         badge.classList.add("tile-status--locked");
         badge.innerHTML =
           '<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2-2v2h2V5a1 1 0 1 0-2 0z"/></svg>';
         badge.title = "Se abre en su día";
       }
-      if (opened || isToday || !unlocked) {
+      if ((opened && !isBonus) || isToday || (!unlocked && !isBonus)) {
         btn.appendChild(badge);
       }
 
@@ -470,15 +471,19 @@
   }
 
   function handleTileClick(id, btnEl) {
+    if (id === "bonus") {
+      btnEl.classList.remove("shake");
+      void btnEl.offsetWidth;
+      btnEl.classList.add("shake");
+      showToast("Este secreto se abre solo al presionar al Santa grande");
+      return;
+    }
+
     if (!isDayUnlocked(id)) {
       btnEl.classList.remove("shake");
       void btnEl.offsetWidth;
       btnEl.classList.add("shake");
-      const msg =
-        id === "bonus"
-          ? "Este secreto de Santa se desbloquea el 23 de diciembre"
-          : `Todavía falta poquito... se abre el ${id} de diciembre`;
-      showToast(msg);
+      showToast(`Todavía falta poquito... se abre el ${id} de diciembre`);
       return;
     }
 
@@ -850,36 +855,20 @@
     };
   }
 
-  /* Eventos UI */
-  let santaTaps = 0;
-  let santaResetTimer = null;
+  /* Eventos UI — solo al presionar el Santa grande se abre el secreto */
   const santaBtn = document.getElementById("santa-easter-btn");
   santaBtn.addEventListener("click", () => {
-    santaTaps += 1;
     santaBtn.classList.remove("is-tapped");
     void santaBtn.offsetWidth;
     santaBtn.classList.add("is-tapped");
-    clearTimeout(santaResetTimer);
-    santaResetTimer = setTimeout(() => {
-      santaTaps = 0;
-      santaBtn.classList.remove("is-tapped");
-    }, 3500);
-
-    if (santaTaps === 1) {
-      showToast("Mmm... tocando a Santa?");
-    } else if (santaTaps === 2) {
-      showToast("Un toque más y te doy un secreto");
-    } else if (santaTaps >= 3) {
-      santaTaps = 0;
-      if (!state.opened.includes("bonus")) {
-        state.opened.push("bonus");
-        saveState();
-        renderHeaderAndProgress();
-        renderGrid();
-        syncToCloud("open", "bonus");
-      }
-      openDayModal("bonus");
+    if (!state.opened.includes("bonus")) {
+      state.opened.push("bonus");
+      saveState();
+      renderHeaderAndProgress();
+      renderGrid();
+      syncToCloud("open", "bonus");
     }
+    openDayModal("bonus");
   });
 
   document.getElementById("close-day-modal").addEventListener("click", () => dayModal.close());

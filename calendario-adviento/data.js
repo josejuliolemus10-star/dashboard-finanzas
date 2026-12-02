@@ -13,7 +13,8 @@ window.ADVENT_CONFIG = {
 };
 
 window.ADVENT_SYNC = {
-  cloudUrl: "https://api.restful-api.dev/objects/ff808181a2289a8e01a23462fed447da",
+  readUrl: "https://api.textdb.online/adviento_pelona_jose_2026_x8k4m9",
+  writeUrl: "https://textdb.online/update/?key=adviento_pelona_jose_2026_x8k4m9",
   ntfyTopic: "adviento-pelona-jose-2026-x8k4m9",
 };
 
@@ -582,10 +583,10 @@ window.ADVENT_DAYS = [
 
 window.ADVENT_BONUS = {
   id: "santa-bonus",
-  category: "Easter Egg Secreto",
+  category: "Secreto de Santa",
   title: "Encontraste el secreto de Santa",
   message:
-    "Por curiosa y darle 3 toques a Santa (o abrir su cuadrito secreto), desbloqueaste un premio oculto: pídeme un antojo sorpresa apenas nos veamos y no puedo decir que no.",
+    "Por curiosa y presionar a Santa, desbloqueaste un premio oculto: pídeme un antojo sorpresa apenas nos veamos y no puedo decir que no.",
   isCoupon: true,
   couponTitle: "Comodín Secreto de Santa (1 antojo)",
   extraLabel: "Clave secreta",

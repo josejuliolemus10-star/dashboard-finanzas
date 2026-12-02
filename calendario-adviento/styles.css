@@ -286,7 +286,7 @@ body {
   padding: 0;
   cursor: pointer;
   display: block;
-  width: min(100%, 300px);
+  width: min(100%, 275px);
   border-radius: 20px;
 }
 
@@ -295,18 +295,19 @@ body {
   outline-offset: 4px;
 }
 
-.santa-easter-btn.is-tapped .santa-svg {
+.santa-easter-btn.is-tapped .santa-img {
   transform: scale(1.04) rotate(2deg);
 }
 
-.santa-svg {
+.santa-img {
   width: 100%;
   height: auto;
   display: block;
+  filter: drop-shadow(0 12px 18px rgba(71, 23, 16, 0.14));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.santa-stage:hover .santa-svg {
+.santa-stage:hover .santa-img {
   transform: translateY(-4px) rotate(-1deg);
 }
 
@@ -1586,8 +1587,8 @@ dialog.modal-dialog::backdrop {
     flex: 1 1 280px;
   }
 
-  .santa-svg {
-    width: 190px;
+  .santa-easter-btn {
+    width: 195px;
   }
 }
 
@@ -1606,8 +1607,8 @@ dialog.modal-dialog::backdrop {
     width: 100%;
   }
 
-  .santa-svg {
-    width: 165px;
+  .santa-easter-btn {
+    width: 185px;
   }
 
   /* Grilla de 4 columnas perfecta para móvil (cada fila suma exactamente 4) */
@@ -1650,7 +1651,7 @@ dialog.modal-dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .snow-layer,
   .day-tile,
-  .santa-svg,
+  .santa-img,
   dialog.modal-dialog {
     animation: none !important;
     transition: none !important;
